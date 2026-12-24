@@ -1,0 +1,17 @@
+/* the tooltips' words */
+#pragma once
+#include "SwtdHelp.h"
+
+static const swtd::TipText kTips[] = {
+    { "PIPE", u8"The blown pipe: the voice you hear. Down for a dark rumble, up for the front row." },
+    { "SUB", u8"An organ pipe an octave below the note. You feel it before you hear it." },
+    { "AIR", u8"The breath that rushes through the tube, and the one the player takes after a phrase." },
+    { "BITE", u8"How hard the lips press. Left: round and soft. Right: brass, growl, attitude." },
+    { "GLIDE", u8"How long a bound note takes to melt into the next one." },
+    { "KEYS", u8"The big padded keys closing. Up for a player sitting next to you, zero for none." },
+    { "ROOM", u8"The hall around it. The lows stay dry, so it stays clear." },
+    { "VOLUME", u8"What goes out." },
+    { "THE FLUTE", u8"Its keys follow your notes, your breath glows in the open holes, deep notes draw rings in the water." },
+    { "THE DISPLAY", u8"The sound's name. Click it for the whole list and for MPE. While you turn a knob it shows the value." },
+    { "SAVE", u8"Type a name, press Enter: the sound is yours and stays through every update." },
+};
