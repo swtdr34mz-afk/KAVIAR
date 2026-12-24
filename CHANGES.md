@@ -1,6 +1,8 @@
 # Changes
 
 ## Unreleased
+
+## 1.3
 - A much smaller download for the Mac: the film of the sea lies in every plugin once instead of twice. It looks and sounds the same
 
 ## 1.2
