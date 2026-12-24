@@ -3,6 +3,7 @@
 import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import common as C; from common import *
 D=os.path.join(os.path.dirname(os.path.abspath(__file__)),'fonts','')
+CLEAN=os.environ.get('CLEAN')      # for the plugin: no light in the rings, all pointers up
 s=C.reset(8); W,H=15.0,9.6; U=lambda x,y:(x/100-W/2,H/2-y/100)
 lac=mat('lac',(.0060,.0060,.0072),.17,0,.006,2.2,.015,coat=.8); lac.node_tree.nodes['Principled BSDF'].inputs['Coat Roughness'].default_value=.12
 cheek=mat('cheek',(.0050,.0050,.0062),.12,0,.008,2,.04,coat=1); gold=mat('gold',(.93,.61,.25),.17,1,.02,70,.05); edge=turned('edge',(.92,.60,.25),.15,.75); face=mat('face',(.02,.02,.022),.24,.55,coat=1,rvar=.04)
@@ -50,13 +51,14 @@ def line(xa,xb,y,w=.012): a=U(xa,y); b=U(xb,y); box((a[0]+b[0])/2,a[1],.002,b[0]
 KN=[('PIPE',.62),('SUB',.55),('AIR',.46),('BITE',.38),('GLIDE',.30),('KEYS',.34),('ROOM',.42),('VOLUME',.75)]
 KX=lambda i:137.5+175*i; KY=832; KR=.425; RR=.635; NB=29
 def knob(x,y,v):
+    if CLEAN: v=.5
     q=U(x,y); a0=math.radians(225); sw=math.radians(270)
     link(lathe([(RR+.075,.0),(RR+.072,.018),(RR+.060,.024),(RR+.050,.014),(RR+.046,-.02),(RR-.046,-.02),(RR-.050,.014),(RR-.060,.024),(RR-.072,.018),(RR-.075,0),(RR-.09,-.01)],gold,200),'ch',None,(*q,.002)); link(lathe([(RR+.047,-.001),(RR+.02,.002),(RR-.047,.003),(.01,.0032)],well,120),'w',None,(*q,0))
-    for t0,t1,m,z in ((0,1,ringoff,.010),(0,v,ringon,.016)):              # a thread of light behind glass, as far as the knob is turned
+    for t0,t1,m,z in ((0,1,ringoff,.010),(0,v,ringon,.016))[:1 if CLEAN else 2]:              # a thread of light behind glass, as far as the knob is turned
         cu=bpy.data.curves.new('arc','CURVE'); cu.dimensions='3D'; cu.bevel_depth=.020 if m is ringon else .024; cu.bevel_resolution=8; cu.use_fill_caps=True; sp=cu.splines.new('POLY'); n=max(3,int(120*(t1-t0))); sp.points.add(n)
         for k in range(n+1): a=a0-sw*(t0+(t1-t0)*k/n); sp.points[k].co=(q[0]+RR*math.cos(a),q[1]+RR*math.sin(a),z,1)
         o=bpy.data.objects.new('arc',cu); C.sc.collection.objects.link(o); cu.materials.append(m)
-    for k in range(int(9*v)+1):
+    for k in range(0 if CLEAN else int(9*v)+1):
         a=a0-sw*min(v,k/9); l=bpy.data.lights.new('p','POINT'); l.energy=.10; l.color=(1,.36,.07); l.shadow_soft_size=.05; o=bpy.data.objects.new('p',l); C.sc.collection.objects.link(o); o.location=(q[0]+RR*math.cos(a),q[1]+RR*math.sin(a),.12); o.visible_glossy=False
     a=math.radians(270)                                          # below: the gap of the ring is closed with gold
     e=bpy.data.objects.new('k',None); C.sc.collection.objects.link(e); e.location=(*q,0); k=KR
@@ -72,8 +74,8 @@ for sx in (-1,1): box(sx*(W/2-.15),0,-.1,.38,H+.2,.74,cheek,.12)
 slab(pr(32,6,1436,632,.12),[pr(50,44,1400,576,.14)],-.3,.18,lac,.05); slab(pr(40,34,1420,596,.24),[pr(52,46,1396,572,.13)],.10,.28,gold,.045); slab(pr(47,41,1406,582,.18),[pr(53,47,1394,570,.12)],.10,.235,cheek,.02)
 slab(pr(32,644,1436,310,.12),[],-.3,.0,lac,.04)
 i0=pr(44,656,1412,286,.10); i1=pr(45.4,657.4,1409.2,283.2,.09); slab(i0,[i1],-.001,.004,inlay,.0005)
-# the rail: maker, breath, sound
-for x,w in ((62,300),(1138,300)): slab(pr(x,668,w,46,.12),[pr(x+4,672,w-8,38,.09)],-.01,.045,gold,.016); slab(pr(x+4,672,w-8,38,.09),[],-.02,.006,glass,.001)
+# the rail: maker, SAG, the name, TAPE, sound
+for x,w in ((62,300),(428,190),(882,190),(1138,300)): slab(pr(x,668,w,46,.12),[pr(x+4,672,w-8,38,.09)],-.01,.045,gold,.016); slab(pr(x+4,672,w-8,38,.09),[],-.02,.006,glass,.001)
 text('Kaviar',750,690,.66,'Yellowtail-Regular',gold,.012,ext=.020,bev=.009)
 def head(t,i,j):
     xa,xb=KX(i)-66,KX(j)+66; m=(xa+xb)/2; w=len(t)*6.6+14; text(t,m,735,.20,sp=1.5)

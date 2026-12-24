@@ -1,33 +1,45 @@
 # HANDOFF - KAVIAR (extremely deep wind instrument, all computed, no samples)
 
-**State 24.12.2026:** sound approved ("perfect", second listening round). Panel approved (draft 2, docs/panel.jpg). No plugin yet. Next: plugin (base: PUSTEKUCHEN), Windows test version.
+**State 24.12.2026:** test version 3 approved, 1.0 goes out on 24 Dec 2026.
 
 **Wanted:** as deep and as clear as SAUNA, with the character of the bass in HEILANDZACK; a wind instrument, but the next level and something of its own. Panel: of extremely high quality.
 
-## Sound (`prototype/`, approved: settings `1 .3 1.25 .6`, do not change the basic tone)
+## Sound (now `dsp/kaviar.h`; first sketch `prototype/body.cpp`, approved: settings `1 .3 1.25 .6`, do not change the basic tone)
 - `g++ -std=c++17 -O3 -march=x86-64-v3 -ffast-math -fno-finite-math-only -Isn body.cpp sn/engine.cpp sn/presets.cpp -o body`, `./body score out.f32 1 .3 1.25 .6` (pipe, sub, air, room)
-- `sn/` = SAUNA's engine, preset KESSELDRUCK (exciter LIPS). Changed here: `halfP`, a second tap half way down the bore. Without it the pipe jumped to tones between its own overtones at very soft or very hard breath and dragged them along over several notes.
-- `hz/` = HEILANDZACK: its 16' SUBBASS pipe an octave below the note (`Pipe`, one pipe that glides, never a new one for bound notes) and PUSTEKUCHEN's blown tube for the air (high-passed at 1.7 x the note). Below D1 the pipe steps up to the note itself, between 38 and 46 Hz it is silent (in unison it cancels the pipe's own fundamental).
+- `dsp/sn/` = SAUNA's engine, preset KESSELDRUCK (exciter LIPS). Changed here: `halfP`, a second tap half way down the bore. Without it the pipe jumped to tones between its own overtones at very soft or very hard breath and dragged them along over several notes.
+- `dsp/hz/` = HEILANDZACK: its 16' SUBBASS pipe an octave below the note (`Pipe`, one pipe that glides, never a new one for bound notes) and PUSTEKUCHEN's blown tube for the air (high-passed at 1.7 x the note). Below D1 the pipe steps up to the note itself, between 38 and 46 Hz it is silent (in unison it cancels the pipe's own fundamental).
 - Lows dry and in the middle, only above 130 Hz goes into the room.
 - Measured: D1..C3 every tested key within 3 cents at soft, middle and full breath (`chk3.py` with `scan3`).
 
+- Learned: below D1 both bodies sound the same pitch and cancelled each other by chance. `Notch` takes the fundamental out of pipe and air there, the organ pipe alone holds it.
+- `tools/level.py` after every change of the sound: evens the keys out (`dsp/level.inc`). `tools/render.cpp`: score to raw audio.
+- Above 64 kHz the engine runs at half the rate (`Player`), so it sounds the same everywhere.
+
+- SAG (OFF/LIGHT/MEDIUM/HEAVY, MEDIUM; `Engine::sag`, `later()` in the processor; remembered on the computer, not part of a sound) and TAPE (OFF/LIGHT/WARM/DARK, LIGHT; `dsp/tape.h`), both as in HEISSE LUFT. The instrument speaks slowly by itself (half the tone after about 155 ms), so the build-up is longer here: MEDIUM about 65 ms later, HEAVY about 110. TAPE leaves the fundamental within 1.5 dB.
+- The breathing in after long phrases was removed: it sounded like a puff of air at the end of every tone and disturbed (24.12.2026). Do not bring it back; a test watches it.
+- GLIDE: `Engine::note` and `off_`, one curve for pipe, organ pipe and air (the air used to jump, the pipe was there after 40 ms at the start value). SAUNA's own glide is off here. .36 takes about 0.3 s over a fifth, 1 about 1.4 s; keys that miss each other by less than 80 ms slide too.
+- `KV_DEMO=file kv_test`: INIT without and with both, raw floats.
+
+## Code
+- `src/PluginProcessor.cpp`: one line, last key wins, breath = velocity, pressure, CC 2, CC 11; wheel = vibrato; MPE switch in the display's menu. `src/PluginEditor.cpp`: `Control` (cap turns as a whole, thread of light), `Flute` (three pictures mixed per key, rings computed from the past of the breath).
+- Test: `cmake -B build-tools -DKV_TOOLS=ON -DKV_FORMATS=VST3`, target `kv_test [picture dir]`.
+
 ## Open
-- Keys around E1 are 2-4 dB softer than their neighbours. Keys, inhaling. Guard and fixed output level. 44.1/96 kHz. MPE.
-- `hz/pipes.inc` holds values measured on recordings under a share-alike licence: settle before the release (same question as HEILANDZACK).
-- build.yml is still missing; automerge and auto-release are in place. First release note needs [major].
-- Name: quick web search found no plugin of this name; trade mark register not checked.
+- MPE slide (from the bug chat, 24.12.2026): the SAUNA engine reads CC 74 around 0.5, so a controller whose slide rests at 0 (Osmose) jumps at the start. Put `swtd::MpeSlide` (common/SwtdSlide.h) between CC 74 and the engine, as in SAUNA PR #27: `v = mpeSlide.map(v)` for CC 74 on MPE note channels, `save/load` with the state, `addTo/handle` in the preset menu. New default UP ONLY.
+- Not checked by hand: Mac, an MPE keyboard. Paint time on Windows not measured.
+- Licence of `dsp/hz/pipes.inc` (measured on share-alike recordings, credits in the README), same question as HEILANDZACK. Trade mark register not checked.
+- The window is ONE picture on the screen: fields side by side show a grid at sizes between two pixels.
+
+## Release checklist: KAVIAR belongs under INSTRUMENTS everywhere (decided 24.12.2026), never under synths
+- Homepage `index.html`: card `data-repo="KAVIAR" data-cat="instrument"`, first in the INSTRUMENTS row; P0RT4L takes its INSTRUMENTS shelf and folder from this card, check it there after the release.
+- Homepage tools: `tools/cards.py` (picture list and `WHOLE`), `tools/manuals/content.py` and `ORDER` in `gen_index.py`, next to heisse-luft.
+- D4WN: `src/ui/InstrumentIcons.h`, the icon and the list of instruments (without it KAVIAR lands among the synths), and the sample list in `src/Main.cpp`.
 
 ## Panel (draft 2, `tools/design`, `pip install bpy`)
 - Draft 1 (a tin of caviar) was rejected: the panel shows the instrument, a contrabass flute, not the name. No pearls anywhere.
 - Draft 2, APPROVED 24.12.2026 (docs/panel.jpg; camera and crop stay as they are): one huge contrabass flute (silver tube with the big bend, golden keys) over black water. The keys follow the notes, the breath glows out of the open holes, deep notes draw rings in the water.
 - `contrabass.py OUT 100 72 GLOW PHASE` (window, about 5 minutes on two cores; GLOW 0 = nobody plays, PHASE moves the rings), `flutelib.py` = flute from PUSTEKUCHEN, `front.py OUT 100 72` (whole front) or `... console` (lower third), `compose.py FRONT CONSOLE WINDOW OUT`.
+- SAG and TAPE: frames of 190 x 46 at x 428 and 882 in `front.py`, `Switch` in the editor.
 - 1500 x 960. Knobs at x = 137.5 + 175 i, y 832: PIPE SUB AIR | BITE GLIDE KEYS | ROOM | VOLUME; a thread of light up to the value, caps of black mother of pearl.
-- For the plugin: keys closed / open as two pictures mixed per key (as in PUSTEKUCHEN), water as a few phases mixed.
+- For the plugin: `KEYS=closed|open WATER=0 contrabass.py OUT 150 44 GLOW`, `MASK=1 KEYS=closed` (where water is seen, prints the camera for `src/Stage.h`), `CLEAN=1 front.py OUT 200 48`, then `assets.py DIR`. Only the lower third changed: `CLEAN=1 front.py OUT 200 48 console`, paste it over the old front below y 641.
 
-## Next step: the plugin, in this order
-1. Skeleton from PUSTEKUCHEN (processor, presets, zoom, window size, tooltips, MIDI learn, Ko-fi, welcome), own plugin code; build.yml to `main` first ([skip ci]), then a work branch.
-2. Move `prototype/body.cpp` into `dsp/` as a class (mono, legato, one breath: velocity, wheel, CC2, pressure, MPE). Start values = approved settings. Compare its output with the prototype before going on.
-3. Even out the keys around E1, add key noise (KEYS) and inhaling, Guard, 44.1/48/96 kHz, sleep when nothing plays.
-4. Panel pictures at 2x: window dark / lit, keys closed / open, water phases, knob without pointer. Paint time on Windows below 16 ms.
-5. Tests, gui check, then a pull request with the labels `test` and `hold`: Windows only, to try out.
-Knobs: PIPE = SAUNA's pipe, SUB = organ pipe an octave below, AIR = blown tube, BITE = lips (embouchure), GLIDE, KEYS = key noise, ROOM, VOLUME.
