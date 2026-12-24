@@ -256,7 +256,7 @@ jobs:
           for b in PEQUOD.vst3 PEQUOD.component PEQUOD.app; do ls "$d/$b/Contents/Resources/film/sea_09.bin"; codesign --verify --deep --strict "$d/$b"; done; du -sh "$d"/*; ls -la PEQUOD-*
           export PEQUOD_FILM=$PWD/film.txt
           for start in 1 2; do echo "--- VST3, start $start"; $pv --strictness-level 5 --timeout-ms 300000 --validate "$d/PEQUOD.vst3"; done
-          sort film.txt | uniq -c; n=14626033; grep -qx "$n" film.txt; ! grep -vqx "$n" film.txt
+          tr -d '\r' < film.txt | sort | uniq -c; test "$(tr -d '\r' < film.txt | sort -u)" = 14626033
           if [ -d "$d/PEQUOD.component" ]; then
             echo "--- AU"
             mkdir -p ~/Library/Audio/Plug-Ins/Components
