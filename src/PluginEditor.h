@@ -5,7 +5,7 @@
 #pragma once
 #include "PluginProcessor.h"
 #include "Pictures.h"
-#include "Stage.h"
+#include "Sea.h"
 #include "SwtdKofi.h"
 #include "SwtdHelp.h"
 #include "SwtdWelcome.h"
@@ -40,14 +40,13 @@ public:
     void fit(int w, int h);
     static void fingers(int note, bool open[stage::KEYS]);
     float opened(int i) const { return lift[i]; }
-    float ripple() const { return strongest; }
+    int waves() const { return moved; }      /* pictures of the sea so far */
+    float glowing() const { return light; }
 private:
-    void mix(juce::Rectangle<int>); void rings();
-    Panel &panel; pics::Rgb closed, open, lit; std::vector<uint8_t> colKey, colMix;      /* for every column its key and how much of the next one */
-    float lift[stage::KEYS] {}, light = 0, mixedLift[stage::KEYS] {}, mixedLight = -1, strongest = 0, due = 0; bool wet = false;
-    std::vector<juce::Rectangle<int>> tiles; juce::Image scene, screen;
-    static constexpr int WW = 700, WH = 288, PAST = 256;
-    struct Drop { int at; float late, far, skew; uint8_t mask; }; std::vector<Drop> water; juce::Image glow; float phase = 0, past[PAST] {}, air[PAST] {}; int now = 0; uint32_t shade[256] {};
+    void mix(juce::Rectangle<int>);
+    Panel &panel; pics::Rgb closed, open, lit; std::vector<uint8_t> solid, colKey, colMix;      /* for every column its key and how much of the next one */
+    float lift[stage::KEYS] {}, light = 0, mixedLift[stage::KEYS] {}, mixedLight = -1, due = 0; int moved = 0;
+    std::vector<juce::Rectangle<int>> tiles; juce::Image scene, screen, water; Sea sea;
 };
 /* SAG and TAPE: a small display on either side of the name, a click goes one further */
 class Switch : public juce::Component
@@ -81,6 +80,7 @@ public:
     static std::vector<szoom::Section> sections();
     void show(int p); void say(const juce::String &t, double ms = 1300);
     void tick(float dt);
+    bool covered() const { return hidden || zoomed; } bool hidden = false;      /* the welcome card lies over the window, or a section fills it */
     PequodProcessor &proc;
     juce::OwnedArray<Control> controls; juce::OwnedArray<Switch> switches;
     Flute window;

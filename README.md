@@ -23,4 +23,6 @@ The organ pipe below the note is the one of HEILANDZACK. Its pipes were measured
 
 Windows: put `PEQUOD.vst3` into `C:\Program Files\Common Files\VST3` and rescan.
 
+The sea is played by [PL_MPEG](https://github.com/phoboslab/pl_mpeg) by Dominic Szablewski (MIT), changed here.
+
 License: GPL-3.0-or-later for the plugin, MPL-2.0 for the sound engine.

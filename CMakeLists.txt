@@ -66,10 +66,10 @@ juce_add_plugin(Pequod
     BLUETOOTH_PERMISSION_ENABLED TRUE
     BLUETOOTH_PERMISSION_TEXT "PEQUOD uses Bluetooth to connect Bluetooth MIDI keyboards and controllers.")
 
-file(GLOB KV_DATA CONFIGURE_DEPENDS res/gui/*.jpg res/gui/*.png res/gui/*.ttf)
+file(GLOB KV_DATA CONFIGURE_DEPENDS res/gui/*.jpg res/gui/*.png res/gui/*.ttf res/gui/*.bin)
 list(APPEND KV_DATA res/swtdr34mz-tag.png)
 juce_add_binary_data(KVData SOURCES ${KV_DATA})
-set(KV_SOURCES src/PluginProcessor.cpp src/PluginEditor.cpp dsp/sn/engine.cpp dsp/sn/presets.cpp)
+set(KV_SOURCES src/PluginProcessor.cpp src/PluginEditor.cpp src/film/pl_mpeg.cpp dsp/sn/engine.cpp dsp/sn/presets.cpp)
 set(KV_INCLUDES src common dsp)
 
 target_sources(Pequod PRIVATE ${KV_SOURCES})
@@ -103,7 +103,7 @@ if(KV_TOOLS)
         JUCE_USE_XRANDR=0 JUCE_USE_XINERAMA=0 JUCE_USE_XSHM=0 JUCE_USE_XRENDER=0 JUCE_USE_XCURSOR=0
         JUCE_MODAL_LOOPS_PERMITTED=1)
     juce_add_binary_data(KVToolData SOURCES ${KV_DATA})
-    foreach(t kv_test)
+    foreach(t kv_test paint_bench)
         juce_add_console_app(${t} PRODUCT_NAME "${t}")
         target_sources(${t} PRIVATE tools/${t}.cpp ${KV_SOURCES})
         target_include_directories(${t} PRIVATE ${KV_INCLUDES})
