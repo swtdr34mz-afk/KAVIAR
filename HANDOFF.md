@@ -1,6 +1,6 @@
 # HANDOFF - PEQUOD (extremely deep wind instrument, all computed, no samples)
 
-**State 24.12.2026:** 1.1 is out (all platforms; the new name PEQUOD), card and manual are online, D4WN 9.5 and later show it under INSTR. Nothing planned: wait for what the players say.
+**State 24.12.2026:** 1.2 = the dark sea under the flute (approved as a clip, `tools/design/sea`), sound untouched. KEYS stays as it is (a plop at the start of a tone is the keys; asked and decided to keep it).
 
 **Wanted:** as deep and as clear as SAUNA, with the character of the bass in HEILANDZACK; a wind instrument, but the next level and something of its own. Panel: of extremely high quality.
 
@@ -23,12 +23,12 @@
 - `KV_DEMO=file kv_test`: INIT without and with both, raw floats.
 
 ## Code
-- `src/PluginProcessor.cpp`: one line, last key wins, breath = velocity, pressure, CC 2, CC 11; wheel = vibrato; MPE switch in the display's menu. `src/PluginEditor.cpp`: `Control` (cap turns as a whole, thread of light), `Flute` (three pictures mixed per key, rings computed from the past of the breath).
+- `src/PluginProcessor.cpp`: one line, last key wins, breath = velocity, pressure, CC 2, CC 11; wheel = vibrato; MPE switch in the display's menu. `src/PluginEditor.cpp`: `Control` (cap turns as a whole, thread of light), `Flute` (three pictures mixed per key, `src/Sea.h`: the sea is a film of 16 s, decoded in its own thread, glow added per key; the flute lies over it as a picture with holes).
 - Test: `cmake -B build-tools -DKV_TOOLS=ON -DKV_FORMATS=VST3`, target `kv_test [picture dir]`.
 
 ## Open
 - MPE slide: nothing to do. CC 74 is not passed on to the engine here (`handle()` ignores it, the SAUNA copy only gets CC 2), so a slide resting at 0 cannot jump.
-- Not checked by hand: Mac, an MPE keyboard. Paint time on Windows not measured.
+- Not checked by hand: Mac, an MPE keyboard. Paint time and load on Windows: workflow `paint time` (`tools/paint_bench.cpp`).
 - Licence of `dsp/hz/pipes.inc` (measured on share-alike recordings, credits in the README), same question as HEILANDZACK. Trade mark register not checked.
 - The window is ONE picture on the screen: fields side by side show a grid at sizes between two pixels.
 
@@ -39,9 +39,9 @@
 
 ## Panel (draft 2, `tools/design`, `pip install bpy`)
 - Draft 1 (a tin of caviar) was rejected: the panel shows the instrument, a contrabass flute, not the name. No pearls anywhere.
-- Draft 2, APPROVED 24.12.2026 (docs/panel.jpg; camera and crop stay as they are): one huge contrabass flute (silver tube with the big bend, golden keys) over black water. The keys follow the notes, the breath glows out of the open holes, deep notes draw rings in the water.
+- Draft 2, APPROVED 24.12.2026 (docs/panel.jpg; camera and crop stay as they are): one huge contrabass flute (silver tube with the big bend, golden keys) over a dark, dangerous, slow sea (since 1.2; no whale to be seen, ever; before: black water with orange rings). The keys follow the notes, the breath glows out of the open holes and breaks on the waves.
 - `contrabass.py OUT 100 72 GLOW PHASE` (window, about 5 minutes on two cores; GLOW 0 = nobody plays, PHASE moves the rings), `flutelib.py` = flute from PUSTEKUCHEN, `front.py OUT 100 72` (whole front) or `... console` (lower third), `compose.py FRONT CONSOLE WINDOW OUT`.
 - SAG and TAPE: frames of 190 x 46 at x 428 and 882 in `front.py`, `Switch` in the editor.
 - 1500 x 960. Knobs at x = 137.5 + 175 i, y 832: PIPE SUB AIR | BITE GLIDE KEYS | ROOM | VOLUME; a thread of light up to the value, caps of black mother of pearl.
-- For the plugin: `KEYS=closed|open WATER=0 contrabass.py OUT 150 44 GLOW`, `MASK=1 KEYS=closed` (where water is seen, prints the camera for `src/Stage.h`), `CLEAN=1 front.py OUT 200 48`, then `assets.py DIR`. Only the lower third changed: `CLEAN=1 front.py OUT 200 48 console`, paste it over the old front below y 641.
+- For the plugin: `KEYS=closed|open WATER=0 contrabass.py OUT 150 44 GLOW`, `MASK=1 KEYS=closed` (where water is seen, prints the camera for `src/Stage.h`), `CLEAN=1 front.py OUT 200 48`, then `assets.py DIR` and `sea/assets_sea.py`. Only the lower third changed: `CLEAN=1 front.py OUT 200 48 console`, paste it over the old front below y 641.
 
