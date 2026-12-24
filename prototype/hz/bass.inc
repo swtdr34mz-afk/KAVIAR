@@ -1,0 +1,6 @@
+/* made by tools/bass.py: every bass key as loud as the others for the ear, in the finished church. dB for keys 24..63 */
+static const float BASS_DB[40] = {3.4f, 7.3f, 5.1f, 3.6f, 1.4f, -0.4f, 0.6f, 0.8f, 1.1f, -1.0f, -1.2f, -2.1f, 0.2f, 2.3f, 1.8f, -0.2f, 1.3f, 1.8f, 0.6f, 0.2f, 0.8f, -0.8f, 0.3f, -1.2f, 0.0f, -3.4f, -3.5f, -3.9f, -5.8f, -6.7f, -4.0f, -5.6f, -5.5f, -4.4f, -4.2f, -6.8f, -5.4f, -6.9f, -7.9f, -7.9f};
+/* the hands, keys 36..96: even, and gently softer towards the top */
+static const float HAND_DB[61] = {8.1f, 8.0f, 7.3f, 6.2f, 6.3f, 6.0f, 6.1f, 5.4f, 4.8f, 5.6f, 5.9f, 4.2f, 3.8f, 2.4f, 2.7f, 1.9f, -0.3f, -0.3f, -1.0f, 0.7f, -0.0f, 1.0f, 0.5f, 0.7f, 0.8f, -0.4f, -1.8f, -1.7f, -1.7f, -1.2f, -2.2f, -0.9f, -2.1f, -3.9f, -1.1f, 3.9f, -1.3f, -2.9f, -1.2f, -1.0f, 4.4f, -0.3f, 0.7f, 0.3f, 2.3f, 10.0f, 4.1f, 7.2f, 8.0f, 2.9f, 6.5f, 1.5f, 1.9f, 10.0f, 3.0f, 2.0f, 3.7f, 2.5f, -0.3f, 2.0f, 1.5f};
+/* the wind in each bass key, keys 24..63 */
+static const float WIND_K[40] = {0.086f, 0.035f, 0.086f, 0.105f, 0.171f, 0.271f, 0.251f, 0.271f, 0.331f, 0.458f, 0.318f, 0.551f, 0.369f, 0.248f, 0.552f, 0.822f, 0.798f, 0.763f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f, 1.000f};
