@@ -1,6 +1,6 @@
 # HANDOFF - KAVIAR (extremely deep wind instrument, all computed, no samples)
 
-**State 24.12.2026:** sound approved ("perfect", second listening round). Panel approved (draft 2, docs/panel.jpg). The plugin runs (branch `first-version`), Windows test version 3 (SAG, TAPE, no breathing in) is out for playing.
+**State 24.12.2026:** sound approved ("perfect", second listening round). Panel approved (draft 2, docs/panel.jpg). The plugin runs (branch `first-version`), Windows test version 3 (SAG, TAPE, no breathing in, new slide) is out for playing.
 
 **Wanted:** as deep and as clear as SAUNA, with the character of the bass in HEILANDZACK; a wind instrument, but the next level and something of its own. Panel: of extremely high quality.
 
@@ -17,6 +17,7 @@
 
 - SAG (OFF/LIGHT/MEDIUM/HEAVY, MEDIUM; `Engine::sag`, `later()` in the processor; remembered on the computer, not part of a sound) and TAPE (OFF/LIGHT/WARM/DARK, LIGHT; `dsp/tape.h`), both as in HEISSE LUFT. The instrument speaks slowly by itself (half the tone after about 155 ms), so the build-up is longer here: MEDIUM about 65 ms later, HEAVY about 110. TAPE leaves the fundamental within 1.5 dB.
 - The breathing in after long phrases was removed: it sounded like a puff of air at the end of every tone and disturbed (24.12.2026). Do not bring it back; a test watches it.
+- GLIDE: `Engine::note` and `off_`, one curve for pipe, organ pipe and air (the air used to jump, the pipe was there after 40 ms at the start value). SAUNA's own glide is off here. .36 takes about 0.3 s over a fifth, 1 about 1.4 s; keys that miss each other by less than 80 ms slide too.
 - `KV_DEMO=file kv_test`: INIT without and with both, raw floats.
 
 ## Code

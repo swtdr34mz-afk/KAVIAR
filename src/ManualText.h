@@ -13,7 +13,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "SUB", "An organ pipe an octave below the note. You feel it before you hear it." },
     { 'R', "AIR", "The breath that rushes through the tube." },
     { 'R', "BITE", "How hard the lips press. Left: round and soft. Right: brass, growl, attitude." },
-    { 'R', "GLIDE", "How long a bound note takes to melt into the next one." },
+    { 'R', "GLIDE", "How long a bound note slides into the next one. Hold a key, press the next: left almost at once, right a long slow slide." },
     { 'R', "KEYS", "The big padded keys closing. Up for a player sitting next to you, zero for none." },
     { 'R', "ROOM", "The hall around it. The lows stay dry, so it stays clear." },
     { 'R', "VOLUME", "What goes out." },

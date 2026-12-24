@@ -13,7 +13,7 @@ juce::String shownAs(int param, float value);
 inline bool ofTheSound(int p) { return p != VOL && p != MPE && p != SAG; }      /* SAG belongs to the way one plays, not to the sound */
 struct Def { const char *id, *name; float lo, hi, def; };
 inline const Def DEF[NPARAM] = {
-    { "pipe", "PIPE", 0, 1, .70f }, { "sub", "SUB", 0, 1, .55f }, { "air", "AIR", 0, 1, .50f }, { "bite", "BITE", 0, 1, .38f }, { "glide", "GLIDE", 0, 1, .30f }, { "keys", "KEYS", 0, 1, .34f },
+    { "pipe", "PIPE", 0, 1, .70f }, { "sub", "SUB", 0, 1, .55f }, { "air", "AIR", 0, 1, .50f }, { "bite", "BITE", 0, 1, .38f }, { "glide", "GLIDE", 0, 1, .36f }, { "keys", "KEYS", 0, 1, .34f },
     { "room", "ROOM", 0, 1, .42f }, { "vol", "VOLUME", -30, 12, 0 }, { "mpe", "MPE", 0, 1, 1 }, { "sag", "SAG", 0, 3, 2 }, { "tape", "TAPE", 0, 3, 1 } };
 struct Set { int p; float v; };
 struct Preset { const char *name; std::vector<Set> set; };
