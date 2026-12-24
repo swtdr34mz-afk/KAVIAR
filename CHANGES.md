@@ -1,7 +1,9 @@
 # Changes
 
 ## Unreleased
-- The first version of KAVIAR: one huge contrabass flute that does not exist, all computed, no samples [major]
+
+## 1.0
+- The first version of KAVIAR: one huge contrabass flute that does not exist, all computed, no samples
 - A blown pipe, an organ pipe an octave below it and the air that runs through both, all on one breath. It goes down to C1 and below and stays clear
 - Hold a key and press the next one: all three slide into the new note together, GLIDE sets how long
 - BITE goes from round and soft to brass and growl. Key pressure, a breath controller (CC2) and MPE blow harder
@@ -9,3 +11,4 @@
 - TAPE: warmer and darker, the lows stay. No hiss, no crackle
 - The keys on the picture follow your notes, the breath glows in the open holes, deep notes draw rings in the water
 - INIT and three SIGNATURE sounds to learn from: WHALE SONG, FOG HORN, ENGINE ROOM
+
