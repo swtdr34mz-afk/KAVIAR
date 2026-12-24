@@ -1,6 +1,6 @@
 # HANDOFF - KAVIAR (extremely deep wind instrument, all computed, no samples)
 
-**State 24.12.2026:** test version 3 approved, 1.0 goes out on 24 Dec 2026.
+**State 24.12.2026:** 1.0 is out (all platforms), card and manual are online, D4WN 9.3 and later show it under INSTR. Nothing planned: wait for what the players say.
 
 **Wanted:** as deep and as clear as SAUNA, with the character of the bass in HEILANDZACK; a wind instrument, but the next level and something of its own. Panel: of extremely high quality.
 
@@ -25,7 +25,7 @@
 - Test: `cmake -B build-tools -DKV_TOOLS=ON -DKV_FORMATS=VST3`, target `kv_test [picture dir]`.
 
 ## Open
-- MPE slide (from the bug chat, 24.12.2026): the SAUNA engine reads CC 74 around 0.5, so a controller whose slide rests at 0 (Osmose) jumps at the start. Put `swtd::MpeSlide` (common/SwtdSlide.h) between CC 74 and the engine, as in SAUNA PR #27: `v = mpeSlide.map(v)` for CC 74 on MPE note channels, `save/load` with the state, `addTo/handle` in the preset menu. New default UP ONLY.
+- MPE slide: nothing to do. CC 74 is not passed on to the engine here (`handle()` ignores it, the SAUNA copy only gets CC 2), so a slide resting at 0 cannot jump.
 - Not checked by hand: Mac, an MPE keyboard. Paint time on Windows not measured.
 - Licence of `dsp/hz/pipes.inc` (measured on share-alike recordings, credits in the README), same question as HEILANDZACK. Trade mark register not checked.
 - The window is ONE picture on the screen: fields side by side show a grid at sizes between two pixels.
