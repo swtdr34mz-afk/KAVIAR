@@ -137,8 +137,7 @@ Panel::Panel(KaviarProcessor &p) : proc(p), window(*this)
     window.setBounds(WINDOW); addAndMakeVisible(window);
     for (int i = 0; i < 8; i++) { auto *c = controls.add(new Control(*this, i)); c->setBounds(col(i) - Control::SIZE / 2, YK - Control::SIZE / 2, Control::SIZE, Control::SIZE); addAndMakeVisible(c); }
     addAndMakeVisible(switches.add(new Switch(*this, SAG, { 433, 673, 180, 36 }))); addAndMakeVisible(switches.add(new Switch(*this, TAPE, { 887, 673, 180, 36 })));
-    help.withManual(kManual, "KAVIAR"); help.setBounds(280, 677, 28, 28); addAndMakeVisible(help); kofi.setBounds(317, 677, 28, 28); addAndMakeVisible(kofi);
-    tag = pics::load("swtdr34mztag_png");
+    help.withManual(kManual, "KAVIAR"); help.setBounds(276, 677, 28, 28); addAndMakeVisible(help); kofi.setBounds(313, 677, 28, 28); addAndMakeVisible(kofi);
     entry.setBounds(NAME.reduced(2, 2)); entry.setFont(juce::Font(juce::FontOptions(face)).withHeight(20)); entry.setJustification(juce::Justification::centred); entry.setInputRestrictions(24); entry.setSelectAllWhenFocused(true); entry.setTextToShowWhenEmpty("NAME", AMBER.withAlpha(0.4f));
     entry.setColour(juce::TextEditor::backgroundColourId, Colour(0xff0d0b09)); entry.setColour(juce::TextEditor::outlineColourId, AMBER.withAlpha(0.5f)); entry.setColour(juce::TextEditor::focusedOutlineColourId, AMBER); entry.setColour(juce::TextEditor::textColourId, INK); entry.setColour(juce::TextEditor::highlightColourId, AMBER.withAlpha(0.35f)); entry.setColour(juce::TextEditor::highlightedTextColourId, juce::Colours::white);
     entry.onReturnKey = [this] { done(true); }; entry.onEscapeKey = [this] { done(false); }; addChildComponent(entry);
@@ -148,6 +147,7 @@ void Switch::tick() { auto *p = panel.proc.param(param); const bool l = panel.pr
 void Switch::mouseDown(const juce::MouseEvent &e)
 {
     auto *p = panel.proc.param(param); if (e.mods.isPopupMenu()) { swtd::MidiLearn::showMenuFor(*this, p); return; }
+    if (e.mods.isCommandDown()) return;      /* (typing a value) */
     const int k = (juce::roundToInt(panel.proc.value(param)) + 1) % 4; swtd::gestureTouch(this, p); p->setValueNotifyingHost((float)k / 3.0f); if (param == SAG) winsize::keep("sag", k); repaint();
 }
 void Switch::paint(juce::Graphics &g)
@@ -180,6 +180,8 @@ void Panel::make(Look &l, double s)
 {
     auto at = [s](int v) { return juce::jmax(1, juce::roundToInt(v * s)); }; l.px = s; const auto whole = pics::unpack(pics::load("panel_jpg"));
     { pics::Rgb b; b.w = at(W); b.h = at(H); b.p.resize((size_t)(b.w * b.h * 3)); pics::scale(whole.p.data(), whole.w, whole.h, whole.w * 3, b.p.data(), b.w, b.h, 3); l.back = pics::finished(pics::image(b)); }
+    /* the maker's name, halved step by step: no stairs on its edges */
+    { auto t = pics::load("swtdr34mztag_png"); const double k = juce::jmin(180.0 / t.getWidth(), 24.0 / t.getHeight()) * s; const int tw = juce::jmax(1, juce::roundToInt(t.getWidth() * k)), th = juce::jmax(1, juce::roundToInt(t.getHeight() * k)); while (t.getWidth() > 2 * tw) t = t.rescaled(t.getWidth() / 2, t.getHeight() / 2, juce::Graphics::mediumResamplingQuality); l.tag = pics::finished(t.rescaled(tw, th, juce::Graphics::highResamplingQuality)); }
     /* the caps, cut out of the front with their gold line, to be turned */
     l.cap.clear(); const float k = (float)whole.w / W, r = CAP * k; const int half = (int)std::ceil((CAP + 1) * k), n = 2 * half, to = juce::jmax(8, juce::roundToInt(2 * (CAP + 1) * s));
     for (int i = 0; i < 8; i++) { std::vector<uint8_t> t((size_t)(n * n * 4)), o((size_t)(to * to * 4)); const float cx = (137.5f + 175.0f * (float)i) * k, cy = (float)YK * k;
@@ -192,7 +194,7 @@ void Panel::make(Look &l, double s)
 void Panel::paint(juce::Graphics &g)
 {
     if (const auto &back = look().back; back.isValid()) g.drawImage(back, getLocalBounds().toFloat()); else g.fillAll(Colour(0xff0b0a0a));
-    if (tag.isValid()) { g.setOpacity(0.92f); g.drawImage(tag, juce::Rectangle<float>(80, 679, 180, 24), juce::RectanglePlacement::centred); g.setOpacity(1.0f); }
+    if (const auto &t = look().tag; t.isValid()) { g.setOpacity(0.92f); g.setImageResamplingQuality(juce::Graphics::highResamplingQuality); g.drawImage(t, juce::Rectangle<float>(80, 679, 180, 24), juce::RectanglePlacement::centred); g.setOpacity(1.0f); }
     const auto r = DISPLAY.toFloat();
     const juce::String t = shown >= 0 ? juce::String(DEF[shown].name) + "   " + shownAs(shown, proc.value(shown)) : note.isNotEmpty() ? note : soundName();
     { auto f = juce::Font(juce::FontOptions(face)).withHeight(21).withExtraKerningFactor(0.06f); const float w = juce::GlyphArrangement::getStringWidth(f, t), room = (float)NAME.getWidth() - 8; if (w > room) f = f.withHeight(juce::jmax(12.0f, 21 * room / w)); g.setFont(f); }

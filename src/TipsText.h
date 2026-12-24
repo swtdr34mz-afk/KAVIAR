@@ -6,7 +6,7 @@
 static const swtd::TipText kTips[] = {
     { "THE FLUTE", u8"Its keys follow your notes, your breath glows in the open holes, deep notes draw rings in the water." },
     { "PIPE", u8"The blown pipe: the voice you hear. Down for a dark rumble, up for the front row." },
-    { "SUB", u8"An organ pipe an octave below the note. You feel it before you hear it." },
+    { "SUB", u8"An organ pipe an octave below the note. You feel it before you hear it. It fades out below F 1, where the pipe is deep enough by itself, and at the very bottom it holds the note." },
     { "AIR", u8"The breath that rushes through the tube." },
     { "BITE", u8"How hard the lips press. Left: round and soft. Right: brass, growl, attitude." },
     { "GLIDE", u8"How long a bound note slides into the next one. Hold a key, press the next: left almost at once, right a long slow slide." },

@@ -85,9 +85,9 @@ public:
     juce::OwnedArray<Control> controls; juce::OwnedArray<Switch> switches;
     Flute window;
     swtd::KofiButton kofi; Help help { "kaviar" };
-    struct Look { juce::Image back; std::vector<juce::Image> cap; double px = 0; };      /* the front, made for one size */
+    struct Look { juce::Image back, tag; std::vector<juce::Image> cap; double px = 0; };      /* the front, made for one size */
     const Look &look() const { return zoomed && closer.px > 0 ? closer : plain; }
-    juce::Image tag; juce::Typeface::Ptr face;
+    juce::Typeface::Ptr face;
 private:
     static void make(Look &, double s);
     Look plain, closer; bool zoomed = false;

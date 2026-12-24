@@ -10,7 +10,7 @@ static const swtd::ManLine kManual[] = {
     { 'R', "STEP 3 Lean in", "Press harder: key pressure, a breath controller (CC 2) or expression (CC 11) blow harder. The mod wheel adds vibrato." },
     { 'H', "The knobs", "" },
     { 'R', "PIPE", "The blown pipe: the voice you hear. Down for a dark rumble, up for the front row." },
-    { 'R', "SUB", "An organ pipe an octave below the note. You feel it before you hear it." },
+    { 'R', "SUB", "An organ pipe an octave below the note. You feel it before you hear it. It fades out below F 1, where the pipe is deep enough by itself, and at the very bottom it holds the note." },
     { 'R', "AIR", "The breath that rushes through the tube." },
     { 'R', "BITE", "How hard the lips press. Left: round and soft. Right: brass, growl, attitude." },
     { 'R', "GLIDE", "How long a bound note slides into the next one. Hold a key, press the next: left almost at once, right a long slow slide." },
