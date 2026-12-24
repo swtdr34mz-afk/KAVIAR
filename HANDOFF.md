@@ -27,6 +27,8 @@
 - Test: `cmake -B build-tools -DKV_TOOLS=ON -DKV_FORMATS=VST3`, target `kv_test [picture dir]`.
 
 ## Open
+- Load of the open window, Windows runner without a graphics card, share of one core: 1050 wide 35 %, 1500 45 %, 2250 78 % (a real card not measured). The decoder alone takes about 2.5 ms a picture, 25 a second.
+- The film (14.6 MB) lies in every format and both Mac processors: the Mac download is 109 MB, Windows 19. To shrink it: one copy beside the binaries, or a stronger compression.
 - MPE slide: nothing to do. CC 74 is not passed on to the engine here (`handle()` ignores it, the SAUNA copy only gets CC 2), so a slide resting at 0 cannot jump.
 - Not checked by hand: Mac, an MPE keyboard. Paint time and load on Windows: workflow `paint time` (`tools/paint_bench.cpp`).
 - Licence of `dsp/hz/pipes.inc` (measured on share-alike recordings, credits in the README), same question as HEILANDZACK. Trade mark register not checked.
