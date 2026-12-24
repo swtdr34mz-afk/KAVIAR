@@ -1,6 +1,6 @@
 # HANDOFF - KAVIAR (extremely deep wind instrument, all computed, no samples)
 
-**State 24.12.2026:** sound approved ("perfect", second listening round). Panel approved (draft 2, docs/panel.jpg). The plugin runs (branch `first-version`), Windows test version 3 (SAG, TAPE, no breathing in, new slide) is out for playing.
+**State 24.12.2026:** test version 3 approved, 1.0 goes out on 24 Dec 2026.
 
 **Wanted:** as deep and as clear as SAUNA, with the character of the bass in HEILANDZACK; a wind instrument, but the next level and something of its own. Panel: of extremely high quality.
 
@@ -25,8 +25,9 @@
 - Test: `cmake -B build-tools -DKV_TOOLS=ON -DKV_FORMATS=VST3`, target `kv_test [picture dir]`.
 
 ## Open
-- Answers to test versions 1 to 3 (glide, key noise, SAG, TAPE). Presets WHALE SONG, FOG HORN, ENGINE ROOM are first drafts, not heard yet.
-- Before the release: app icon (own colour, short name), homepage card, manual (homepage tools, then TipsText/ManualText from there), trade mark register, licence of `dsp/hz/pipes.inc` (measured on share-alike recordings, same question as HEILANDZACK), paint time on Windows, remove label `hold`. First release note has [major].
+- Not checked by hand: Mac, an MPE keyboard. Paint time on Windows not measured.
+- Licence of `dsp/hz/pipes.inc` (measured on share-alike recordings, credits in the README), same question as HEILANDZACK. Trade mark register not checked.
+- The window is ONE picture on the screen: fields side by side show a grid at sizes between two pixels.
 
 ## Release checklist: KAVIAR belongs under INSTRUMENTS everywhere (decided 24.12.2026), never under synths
 - Homepage `index.html`: card `data-repo="KAVIAR" data-cat="instrument"`, first in the INSTRUMENTS row; P0RT4L takes its INSTRUMENTS shelf and folder from this card, check it there after the release.

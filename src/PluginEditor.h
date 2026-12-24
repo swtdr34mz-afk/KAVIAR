@@ -45,7 +45,7 @@ private:
     void mix(juce::Rectangle<int>); void rings();
     Panel &panel; pics::Rgb closed, open, lit; std::vector<uint8_t> colKey, colMix;      /* for every column its key and how much of the next one */
     float lift[stage::KEYS] {}, light = 0, mixedLift[stage::KEYS] {}, mixedLight = -1, strongest = 0, due = 0; bool wet = false;
-    struct Tile { juce::Rectangle<int> r; juce::Image im; }; std::vector<Tile> tiles; juce::Image scene;
+    std::vector<juce::Rectangle<int>> tiles; juce::Image scene, screen;
     static constexpr int WW = 700, WH = 288, PAST = 256;
     struct Drop { int at; float late, far, skew; uint8_t mask; }; std::vector<Drop> water; juce::Image glow; float phase = 0, past[PAST] {}, air[PAST] {}; int now = 0; uint32_t shade[256] {};
 };

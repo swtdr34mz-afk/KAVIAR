@@ -8,6 +8,19 @@ One huge contrabass flute that does not exist. A blown pipe, an organ pipe an oc
 - SAG (the breath builds up first, never twice the same) and TAPE (warmer, darker, no hiss), four steps each
 - One line, bound: hold a key and press the next one. Key pressure, CC 2 and CC 11 blow harder, the mod wheel adds vibrato, MPE is on (bend 48)
 
+- Download: https://swtdr34mz-afk.github.io
+- Manual: https://swtdr34mz-afk.github.io/manuals/kaviar/
+
+## Where the organ pipe comes from
+
+The organ pipe below the note is the one of HEILANDZACK. Its pipes were measured on these free recordings (only numbers are used):
+
+- Piteå School of Music organ: Lars Palo, Graham Goode, Panos Ghekas, CC BY-SA 2.5 (via the Fokker organ set for GrandOrgue)
+- GrandOrgue demo set: recordings by Lars Palo, CC BY-SA 2.5 / GPL-2.0
+- Huber organ extension, Deutsch Kaltenbrunn: sclause2412, CC BY-SA 4.0 (posaune)
+
+`dsp/hz/pipes.inc` keeps the share-alike licence of those recordings.
+
 Windows: put `KAVIAR.vst3` into `C:\Program Files\Common Files\VST3` and rescan.
 
 License: GPL-3.0-or-later for the plugin, MPL-2.0 for the sound engine.

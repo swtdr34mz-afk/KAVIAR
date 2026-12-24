@@ -87,8 +87,8 @@ void Flute::fit(int w, int h)
     pics::each(3, [&](int i) { (i == 0 ? closed : i == 1 ? open : lit) = pics::sized(i == 0 ? "closed_jpg" : i == 1 ? "open_jpg" : "lit_jpg", w, h); });
     const float k = (float)w / 1400; colKey.assign((size_t)w, 0); colMix.assign((size_t)w, 0);
     for (int x = 0; x < w; x++) { const float X = ((float)x + 0.5f) / k; int i = 0; while (i < stage::KEYS - 1 && X > stage::EDGE[i + 1] + 7) i++; colKey[(size_t)x] = (uint8_t)i; if (i < stage::KEYS - 1) colMix[(size_t)x] = (uint8_t)juce::jlimit(0.0f, 255.0f, 255 * (X - stage::EDGE[i + 1] + 7) / 14); }
-    scene = juce::Image(juce::Image::RGB, w, h, false, juce::SoftwareImageType()); tiles.clear();
-    for (int y = 0; y < h; y += 96) for (int x = 0; x < w; x += 200) tiles.push_back({ juce::Rectangle<int>(x, y, 201, 97).getIntersection(scene.getBounds()), {} });      /* (one pixel over the next, no seams) */
+    scene = juce::Image(juce::Image::RGB, w, h, false, juce::SoftwareImageType()); screen = juce::Image(juce::Image::ARGB, w, h, true, juce::NativeImageType()); tiles.clear();
+    for (int y = 0; y < h; y += 96) for (int x = 0; x < w; x += 200) tiles.push_back(juce::Rectangle<int>(x, y, 200, 96).getIntersection(scene.getBounds()));
     mix(scene.getBounds()); repaint();
 }
 void Flute::mix(juce::Rectangle<int> q)
@@ -100,7 +100,8 @@ void Flute::mix(juce::Rectangle<int> q)
       for (int y = q.getY(); y < q.getBottom(); y++) { const size_t at = (size_t)(y * w + q.getX()) * 3; const uint8_t *a = &closed.p[at], *b = &open.p[at], *c = &lit.p[at];
         for (int x = q.getX(); x < q.getRight(); x++, a += 3, b += 3, c += 3) { int k, l; if (y < head) { k = 256; l = full; } else if (x < left) { k = 0; l = 0; } else { const int i = colKey[(size_t)x], m = colMix[(size_t)x]; k = m ? (o[i] * (255 - m) + o[i + 1] * m) / 255 : o[i]; l = (k * full) >> 8; }
             uint8_t v[3]; for (int j = 0; j < 3; j++) v[j] = (uint8_t)juce::jlimit(0, 255, a[j] + (((b[j] - a[j]) * k + (c[j] - b[j]) * l) >> 8)); ((juce::PixelRGB *)d.getPixelPointer(x, y))->setARGB(255, v[0], v[1], v[2]); } } }
-    for (auto &t : tiles) if (t.r.intersects(q)) t.im = pics::finished(scene.getClippedImage(t.r).createCopy());
+    /* the changed fields go to the screen's kind of picture, pixel on pixel; the window is then drawn as ONE picture: fields side by side show their edges at a size between two pixels */
+    juce::Graphics g(screen); for (auto &t : tiles) if (t.intersects(q)) g.drawImageAt(pics::finished(scene.getClippedImage(t).createCopy()), t.getX(), t.getY());
 }
 /* the water: what left the spring a while ago is now this far away. A deep note swings slowly and draws long waves */
 void Flute::rings()
@@ -125,8 +126,8 @@ void Flute::step(float dt)
 void Flute::paint(juce::Graphics &g)
 {
     if (!scene.isValid()) { g.fillAll(Colour(0xff030405)); return; }
-    const float s = 1400.0f / (float)scene.getWidth(); const auto clip = g.getClipBounds().toFloat(); g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality);
-    for (const auto &t : tiles) if (clip.intersects(t.r.toFloat() * s)) g.drawImageTransformed(t.im, juce::AffineTransform::translation((float)t.r.getX(), (float)t.r.getY()).scaled(s));
+    const float s = 1400.0f / (float)scene.getWidth(); g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality);
+    g.drawImageTransformed(screen, juce::AffineTransform::scale(s));
     if (wet) g.drawImageTransformed(glow, juce::AffineTransform::scale(1400.0f / WW, 576.0f / WH));
 }
 Panel::Panel(KaviarProcessor &p) : proc(p), window(*this)

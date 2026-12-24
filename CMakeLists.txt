@@ -46,6 +46,7 @@ else()
 endif()
 
 juce_add_plugin(Kaviar
+    ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/res/icon.png"
     PRODUCT_NAME "KAVIAR"
     COMPANY_NAME "swtdr34mz"
     BUNDLE_ID "com.swtdr34mz.kaviar"
