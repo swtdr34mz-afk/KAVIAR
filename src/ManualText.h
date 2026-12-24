@@ -11,7 +11,7 @@ static const swtd::ManLine kManual[] = {
     { 'H', "The knobs", "" },
     { 'R', "PIPE", "The blown pipe: the voice you hear. Down for a dark rumble, up for the front row." },
     { 'R', "SUB", "An organ pipe an octave below the note. You feel it before you hear it." },
-    { 'R', "AIR", "The breath that rushes through the tube, and the one the player takes after a phrase." },
+    { 'R', "AIR", "The breath that rushes through the tube." },
     { 'R', "BITE", "How hard the lips press. Left: round and soft. Right: brass, growl, attitude." },
     { 'R', "GLIDE", "How long a bound note takes to melt into the next one." },
     { 'R', "KEYS", "The big padded keys closing. Up for a player sitting next to you, zero for none." },

@@ -1,6 +1,6 @@
 # HANDOFF - KAVIAR (extremely deep wind instrument, all computed, no samples)
 
-**State 24.12.2026:** sound approved ("perfect", second listening round). Panel approved (draft 2, docs/panel.jpg). The plugin runs (branch `first-version`), Windows test version 2 (SAG, TAPE) is out for playing.
+**State 24.12.2026:** sound approved ("perfect", second listening round). Panel approved (draft 2, docs/panel.jpg). The plugin runs (branch `first-version`), Windows test version 3 (SAG, TAPE, no breathing in) is out for playing.
 
 **Wanted:** as deep and as clear as SAUNA, with the character of the bass in HEILANDZACK; a wind instrument, but the next level and something of its own. Panel: of extremely high quality.
 
@@ -16,6 +16,7 @@
 - Above 64 kHz the engine runs at half the rate (`Player`), so it sounds the same everywhere.
 
 - SAG (OFF/LIGHT/MEDIUM/HEAVY, MEDIUM; `Engine::sag`, `later()` in the processor; remembered on the computer, not part of a sound) and TAPE (OFF/LIGHT/WARM/DARK, LIGHT; `dsp/tape.h`), both as in HEISSE LUFT. The instrument speaks slowly by itself (half the tone after about 155 ms), so the build-up is longer here: MEDIUM about 65 ms later, HEAVY about 110. TAPE leaves the fundamental within 1.5 dB.
+- The breathing in after long phrases was removed: it sounded like a puff of air at the end of every tone and disturbed (24.12.2026). Do not bring it back; a test watches it.
 - `KV_DEMO=file kv_test`: INIT without and with both, raw floats.
 
 ## Code
@@ -23,7 +24,7 @@
 - Test: `cmake -B build-tools -DKV_TOOLS=ON -DKV_FORMATS=VST3`, target `kv_test [picture dir]`.
 
 ## Open
-- Answers to test versions 1 and 2 (glide, key noise, SAG, TAPE). Presets WHALE SONG, FOG HORN, ENGINE ROOM are first drafts, not heard yet.
+- Answers to test versions 1 to 3 (glide, key noise, SAG, TAPE). Presets WHALE SONG, FOG HORN, ENGINE ROOM are first drafts, not heard yet.
 - Before the release: app icon (own colour, short name), homepage card, manual (homepage tools, then TipsText/ManualText from there), trade mark register, licence of `dsp/hz/pipes.inc` (measured on share-alike recordings, same question as HEILANDZACK), paint time on Windows, remove label `hold`. First release note has [major].
 
 ## Release checklist: KAVIAR belongs under INSTRUMENTS everywhere (decided 24.12.2026), never under synths

@@ -28,7 +28,7 @@ struct Engine
         using namespace sna; body = std::make_unique<sna::Engine>(); body->prepare(sr, BL); float v[NPARAMS]; presetValues(1, v);
         v[R_BYPASS] = 1; v[R_MIX] = 0; v[S_GAIN] = .46f; v[M_BREATH_GEN] = .36f; v[M_BREATH_LPF] = .08f; v[V_SPREAD] = 0; v[V_GLIDE] = .15f; v[V_BEND] = 24; v[V_MPE] = 0; v[M_PRESS_GEN] = v[M_PRESS_LPF] = 0;
         for (int i = 0; i < NPARAMS; ++i) body->setParam(i, v[i]); biteNow = glideNow = -1;
-        h1 = h2 = HP2(); no1 = no2 = Notch(); own = 0; lp[0][0] = lp[0][1] = lp[1][0] = lp[1][1] = 0; so = st = sg = 0; gm = rm = 0; cur = nullptr; key = -1; br = .3f; ev = 1; quiet = 1 << 20; phr = rest = 0; inh = 0; knock = Knock(); n1 = n2 = i1 = i2 = 0; env = 0; vph = 0; hf = target = 60; rest = 1; rise = 0; gate = 1; dip = 0; lazy = 1;
+        h1 = h2 = HP2(); no1 = no2 = Notch(); own = 0; lp[0][0] = lp[0][1] = lp[1][0] = lp[1][1] = 0; so = st = sg = 0; gm = rm = 0; cur = nullptr; key = -1; br = .3f; ev = 1; quiet = 1 << 20; phr = rest = 0; knock = Knock();  env = 0; vph = 0; hf = target = 60; rest = 1; rise = 0; gate = 1; dip = 0; lazy = 1;
     }
     /* a new note: bound if another one sounds */
     void note(int n, float vel)
@@ -38,7 +38,7 @@ struct Engine
         if (!bound) { hf = target; cur = nullptr; for (auto &q : pipe) if (!q.live) { cur = &q; break; }
             if (cur) { oct = n < 27 ? 1.f : .5f; cur->start({ hz::SUBBASS, oct < 1 ? -12.f : 0.f, 1, 0, 2, -.30f }, 0, n, sr, vel, dice, (uint32_t)n, none, 0, 1, .7f); cur->gl = cur->gr = .7f; } 
             /* SAG: every phrase takes its own time to stand. What still rings from the last one is not cut off */
-            rise = curve = 0; if (sag > 0) { rise = sag * (.24f + .42f * dice.uni()) * (1.25f - .5f * vel); curve = .7f + .8f * dice.uni(); floor = 1 - std::min(1.f, .25f + sag) * std::min(1.f, rest / .35f); if (rest >= .35f) gate = floor; } phr = 0; inh = 0; lazy = 1; }
+            rise = curve = 0; if (sag > 0) { rise = sag * (.24f + .42f * dice.uni()) * (1.25f - .5f * vel); curve = .7f + .8f * dice.uni(); floor = 1 - std::min(1.f, .25f + sag) * std::min(1.f, rest / .35f); if (rest >= .35f) gate = floor; } phr = 0; lazy = 1; }
         else { dip = sag * (.10f + .22f * dice.uni()); lazy = 1 + sag * (.55f * dice.uni() - .15f); }      /* bound: he gives way a little, and no two slides are alike */
         key = n; tap(bound ? .55f + .02f * (float)std::min(12, std::abs(n - old)) : .8f); quiet = 0;
     }
@@ -64,17 +64,15 @@ struct Engine
         /* in unison the two bodies would cancel each other by chance: at the very bottom the organ pipe alone holds the fundamental */
         const float ownTo = std::clamp((40 - now) / 3, 0.f, 1.f); no1.set(hz::TAU * now / sr, .9f); no2.set(hz::TAU * now / sr, .9f);
         const float ht = 1 - std::exp(-hz::TAU * now * 1.7f / sr), top = 1 - std::exp(-hz::TAU * (2600 + 4200 * br) / sr), hr = 1 - std::exp(-hz::TAU * 130 / sr), c = ease(.0008f * 1) , vg = 1 - std::pow(1 - br, 2.f); (void)vg;
-        /* breathing in, a moment after a phrase has ended */
-        if (key >= 0) { phr += dt; rest = 0; inh *= .8f; } else { rest += dt; const float a = (rest - .16f) / .34f; inh = phr > 1.2f && a > 0 && a < 1 ? std::sin(3.14159f * std::pow(a, 1.6f)) : 0.f; }
-        const float inhale = inh * k.air * .040f, ih = 1 - std::exp(-hz::TAU * 1300 / sr), il = 1 - std::exp(-hz::TAU * 330 / sr);
+        if (key >= 0) { phr += dt; rest = 0; } else rest += dt;
         float A[BL], B[BL], e = 0;
         for (int i = 0; i < BL; ++i)
         {
             so += c * (go - so); st += c * (gt - st); sg += c * (gs - sg); gate += gc * (gateTo - gate); const float gx = ev * gate; ev += c * (evTo - ev);
             float w[2] = { sg * l[i], sg * r[i] }; own += c * (ownTo - own); for (int h = 0; h < 2; ++h) w[h] += own * (no1.run(h, w[h]) - w[h]); const float tb[2] = { p[i], q[i] };
             for (int h = 0; h < 2; ++h) { { float t = h1.run(h, tb[h], ht); t += own * (no2.run(h, t) - t); w[h] += st * t; } lp[h][0] += top * (w[h] - lp[h][0]); lp[h][1] += top * (lp[h][0] - lp[h][1]); w[h] = lp[h][1]; }
-            const float kn = knock.run(*this), nz = dice.bi(); i1 += ih * (nz - i1); i2 += il * (i1 - i2); const float in = inhale * (i1 - i2) * 2;
-            w[0] = gx * w[0] + kn + in; w[1] = gx * w[1] + kn * .9f + in;
+            const float kn = knock.run(*this);
+            w[0] = gx * w[0] + kn; w[1] = gx * w[1] + kn * .9f;
             A[i] = h2.run(0, w[0], hr); B[i] = h2.run(1, w[1], hr); L[i] = w[0] + gx * so * x[i]; R[i] = w[1] + gx * so * y[i];
         }
         rm += .12f * at48 * (gr2 - rm); room->run(A, B, BL, 0, rm);
@@ -91,7 +89,7 @@ private:
         const float w = o.dice.bi() * n; z += .16f * o.at48 * (w - z); z2 += .16f * o.at48 * (z - z2); return a * (.55f * std::sin(p1) + .22f * std::sin(p2) * a) * .10f + z2 * .55f; } } knock;
     void tap(float how) { const float g = k.keys * k.keys * how * (.8f + .4f * dice.uni()) * 1.9f; if (g < 1e-4f) return; knock.a = std::min(1.f, knock.a * .5f + g); knock.n = std::min(1.f, g); knock.f1 = 92 + 46 * dice.uni(); knock.f2 = 270 + 150 * dice.uni(); if (knock.a <= g * 1.01f) knock.p1 = knock.p2 = 0; }
     static float evenDb(float n) { n = std::clamp(n, (float)KEYLO, (float)KEYHI - .001f) - KEYLO; const int i = (int)n; return EVEN[i] + (EVEN[i + 1] - EVEN[i]) * (n - (float)i); }
-    float sr = 48000, at48 = 1, br = .3f, hf = 60, target = 60, so = 0, st = 0, sg = 0, ev = 1, own = 0, oct = .5f, gm = 0, rm = 0, biteNow = -1, glideNow = -1, phr = 0, rest = 1, rise = 0, curve = 1, floor = 0, gate = 1, dip = 0, lazy = 1, inh = 0, n1 = 0, n2 = 0, i1 = 0, i2 = 0, vph = 0, lp[2][2] {}; int quiet = 1 << 20;
+    float sr = 48000, at48 = 1, br = .3f, hf = 60, target = 60, so = 0, st = 0, sg = 0, ev = 1, own = 0, oct = .5f, gm = 0, rm = 0, biteNow = -1, glideNow = -1, phr = 0, rest = 1, rise = 0, curve = 1, floor = 0, gate = 1, dip = 0, lazy = 1, vph = 0, lp[2][2] {}; int quiet = 1 << 20;
     std::unique_ptr<hz::Church> room; std::unique_ptr<pk::Engine> tube; std::unique_ptr<sna::Engine> body; hz::Pipe pipe[8], *cur = nullptr; std::vector<hz::Pipe> none; hz::Rng dice; HP2 h1, h2; Notch no1, no2;
 };
 /* any block size, any rate */
