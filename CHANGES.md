@@ -1,7 +1,9 @@
 # Changes
 
 ## Unreleased
-- KAVIAR is called PEQUOD now, after the ship that hunted the white whale. Same instrument, same sound, new name on the front [minor]
+
+## 1.1
+- KAVIAR is called PEQUOD now, after the ship that hunted the white whale. Same instrument, same sound, new name on the front
 - Projects and your own sounds from KAVIAR open as before. Delete the old KAVIAR file from your plugin folder, P0RT4L does that by itself
 
 ## 1.0
