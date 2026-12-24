@@ -1,6 +1,8 @@
 # Changes
 
 ## Unreleased
+
+## 1.2
 - A dark sea moves under the flute now, slow and heavy. The glow of the open keys breaks on the waves, exactly under the keys that stand open
 - Light on the computer: the sea rests as soon as nobody sees the window. The sound is the same as before
 
