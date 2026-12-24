@@ -1,6 +1,6 @@
 # HANDOFF - PEQUOD (extremely deep wind instrument, all computed, no samples)
 
-**State 24.12.2026:** 1.0 is out (all platforms), card and manual are online, D4WN 9.3 and later show it under INSTR. Nothing planned: wait for what the players say.
+**State 24.12.2026:** 1.1 is out (all platforms; the new name PEQUOD), card and manual are online, D4WN 9.5 and later show it under INSTR. Nothing planned: wait for what the players say.
 
 **Wanted:** as deep and as clear as SAUNA, with the character of the bass in HEILANDZACK; a wind instrument, but the next level and something of its own. Panel: of extremely high quality.
 
