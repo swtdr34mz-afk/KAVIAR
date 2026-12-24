@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * Copyright (C) 2026 swtdr34mz (KAVIAR) */
+ * Copyright (C) 2026 swtdr34mz (PEQUOD) */
 #include "PluginEditor.h"
 #include "SwtdGesture.h"
 #include "WindowSize.h"
@@ -130,14 +130,14 @@ void Flute::paint(juce::Graphics &g)
     g.drawImageTransformed(screen, juce::AffineTransform::scale(s));
     if (wet) g.drawImageTransformed(glow, juce::AffineTransform::scale(1400.0f / WW, 576.0f / WH));
 }
-Panel::Panel(KaviarProcessor &p) : proc(p), window(*this)
+Panel::Panel(PequodProcessor &p) : proc(p), window(*this)
 {
     setSize(W, H); setOpaque(true);
     { const auto m = pics::data("BarlowSemiBold_ttf"); face = juce::Typeface::createSystemTypefaceFor(m.getData(), m.getSize()); }
     window.setBounds(WINDOW); addAndMakeVisible(window);
     for (int i = 0; i < 8; i++) { auto *c = controls.add(new Control(*this, i)); c->setBounds(col(i) - Control::SIZE / 2, YK - Control::SIZE / 2, Control::SIZE, Control::SIZE); addAndMakeVisible(c); }
     addAndMakeVisible(switches.add(new Switch(*this, SAG, { 433, 673, 180, 36 }))); addAndMakeVisible(switches.add(new Switch(*this, TAPE, { 887, 673, 180, 36 })));
-    help.withManual(kManual, "KAVIAR"); help.setBounds(276, 677, 28, 28); addAndMakeVisible(help); kofi.setBounds(313, 677, 28, 28); addAndMakeVisible(kofi);
+    help.withManual(kManual, "PEQUOD"); help.setBounds(276, 677, 28, 28); addAndMakeVisible(help); kofi.setBounds(313, 677, 28, 28); addAndMakeVisible(kofi);
     entry.setBounds(NAME.reduced(2, 2)); entry.setFont(juce::Font(juce::FontOptions(face)).withHeight(20)); entry.setJustification(juce::Justification::centred); entry.setInputRestrictions(24); entry.setSelectAllWhenFocused(true); entry.setTextToShowWhenEmpty("NAME", AMBER.withAlpha(0.4f));
     entry.setColour(juce::TextEditor::backgroundColourId, Colour(0xff0d0b09)); entry.setColour(juce::TextEditor::outlineColourId, AMBER.withAlpha(0.5f)); entry.setColour(juce::TextEditor::focusedOutlineColourId, AMBER); entry.setColour(juce::TextEditor::textColourId, INK); entry.setColour(juce::TextEditor::highlightColourId, AMBER.withAlpha(0.35f)); entry.setColour(juce::TextEditor::highlightedTextColourId, juce::Colours::white);
     entry.onReturnKey = [this] { done(true); }; entry.onEscapeKey = [this] { done(false); }; addChildComponent(entry);
@@ -266,7 +266,7 @@ void Panel::tick(float dt)
 }
 void Panel::timerCallback() { const double now = juce::Time::getMillisecondCounterHiRes(); const float dt = last > 0 ? (float)juce::jlimit(0.001, 0.05, (now - last) * 0.001) : 0.016f; last = now; tick(dt); }
 
-KaviarEditor::KaviarEditor(KaviarProcessor &p) : AudioProcessorEditor(p), panel(p), zoom(*this, panel, Panel::W, Panel::H, Colour(0xffecbe7a), Colour(0xffecbe7a)), proc(p)
+PequodEditor::PequodEditor(PequodProcessor &p) : AudioProcessorEditor(p), panel(p), zoom(*this, panel, Panel::W, Panel::H, Colour(0xffecbe7a), Colour(0xffecbe7a)), proc(p)
 {
     addAndMakeVisible(panel); zoom.setSections(Panel::sections());
     setResizable(true, true); setResizeLimits(Panel::W * 2 / 5, Panel::H * 2 / 5, Panel::W * 2, Panel::H * 2); getConstrainer()->setFixedAspectRatio((double)Panel::W / Panel::H);
@@ -274,7 +274,7 @@ KaviarEditor::KaviarEditor(KaviarProcessor &p) : AudioProcessorEditor(p), panel(
     if (auto *d = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay()) { const auto a = d->userArea; const double part = s > 0.1 ? 0.92 : 0.70, most = juce::jmin(a.getWidth() * part / Panel::W, a.getHeight() * part / Panel::H); s = s > 0.1 ? juce::jmin(s, most) : juce::jmin(1.0, most); }
     if (s <= 0.1) s = 0.8;
     s = juce::jlimit(0.4, 2.0, s); setSize(juce::roundToInt(Panel::W * s), juce::roundToInt(Panel::H * s)); ready = true; sharp();
-    tips = std::make_unique<swtd::Tips>(this, "kaviar", kTips);
+    tips = std::make_unique<swtd::Tips>(this, "pequod", kTips);
     tips->setFinder([this](juce::Component &c, juce::Point<int> at) {
         swtd::Found f; if (auto *k = dynamic_cast<kv_ui::Control *>(&c)) { f.param = proc.param(k->param); f.label = DEF[k->param].name; }
         else if (auto *s = dynamic_cast<kv_ui::Switch *>(&c)) { f.param = proc.param(s->param); f.label = DEF[s->param].name; }
@@ -282,25 +282,25 @@ KaviarEditor::KaviarEditor(KaviarProcessor &p) : AudioProcessorEditor(p), panel(
         else if (&c == &panel) f.label = panel.at(at);
         return f; });
     values = std::make_unique<swtd::ValueEntry>(this, *tips);
-    welcome::firstRun("KAVIAR", false);
-    if (welcome::pending("KAVIAR")) {
-        welcome::Card::Info i; i.plugin = "KAVIAR"; i.title = "Kaviar"; i.signature = { "WHALE SONG", "FOG HORN", "ENGINE ROOM" }; i.glow = Colour(0xffecbe7a);
-        card = std::make_unique<welcome::Card>(i); card->onClose = [me = juce::Component::SafePointer<KaviarEditor>(this)] { if (me != nullptr) me->card.reset(); }; addAndMakeVisible(*card); card->setBounds(getLocalBounds());
+    welcome::firstRun("PEQUOD", false);
+    if (welcome::pending("PEQUOD")) {
+        welcome::Card::Info i; i.plugin = "PEQUOD"; i.title = "Pequod"; i.signature = { "WHALE SONG", "FOG HORN", "ENGINE ROOM" }; i.glow = Colour(0xffecbe7a);
+        card = std::make_unique<welcome::Card>(i); card->onClose = [me = juce::Component::SafePointer<PequodEditor>(this)] { if (me != nullptr) me->card.reset(); }; addAndMakeVisible(*card); card->setBounds(getLocalBounds());
     }
 }
-KaviarEditor::~KaviarEditor() { stopTimer(); if (proc.uiScale > 0.1) winsize::remember(proc.uiScale); }
-double KaviarEditor::wanted() const
+PequodEditor::~PequodEditor() { stopTimer(); if (proc.uiScale > 0.1) winsize::remember(proc.uiScale); }
+double PequodEditor::wanted() const
 {
     double screen = 1; if (auto *d = juce::Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds())) screen = d->scale;
     return juce::jlimit(0.3, 2.5, (double)getWidth() / Panel::W * screen * (double)juce::jmax(0.1f, juce::Component::getApproximateScaleFactorForComponent(this)));
 }
-void KaviarEditor::timerCallback()      /* also when the window moves to a screen with other pixels */
+void PequodEditor::timerCallback()      /* also when the window moves to a screen with other pixels */
 {
     const double s = wanted(), near = zoom.zoomedSection() < 0 ? 0.0 : s * panel.getTransform().mat00 * Panel::W / juce::jmax(1, getWidth());
     if (std::abs(near - nearBefore) < 1e-4) panel.fit(s, near);      /* (under way to a section: wait) */
     nearBefore = near; startTimer(150);
 }
-void KaviarEditor::resized()
+void PequodEditor::resized()
 {
     const float s = (float)getWidth() / (float)Panel::W; panel.setTopLeftPosition(0, 0); zoom.resized(); if (card != nullptr) card->setBounds(getLocalBounds());
     if (ready) { proc.uiScale = s; startTimer(160); }       /* while it is drawn larger the pictures only stretch */

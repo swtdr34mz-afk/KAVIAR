@@ -76,7 +76,7 @@ slab(pr(32,644,1436,310,.12),[],-.3,.0,lac,.04)
 i0=pr(44,656,1412,286,.10); i1=pr(45.4,657.4,1409.2,283.2,.09); slab(i0,[i1],-.001,.004,inlay,.0005)
 # the rail: maker, SAG, the name, TAPE, sound
 for x,w in ((62,300),(428,190),(882,190),(1138,300)): slab(pr(x,668,w,46,.12),[pr(x+4,672,w-8,38,.09)],-.01,.045,gold,.016); slab(pr(x+4,672,w-8,38,.09),[],-.02,.006,glass,.001)
-text('Kaviar',750,690,.66,'Yellowtail-Regular',gold,.012,ext=.020,bev=.009)
+text('Pequod',739,690,.66,'Yellowtail-Regular',gold,.012,ext=.020,bev=.009)
 def head(t,i,j):
     xa,xb=KX(i)-66,KX(j)+66; m=(xa+xb)/2; w=len(t)*6.6+14; text(t,m,735,.20,sp=1.5)
     if m-w>xa+8: line(xa,m-w,735); line(m+w,xb,735)

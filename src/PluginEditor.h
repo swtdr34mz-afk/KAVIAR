@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * Copyright (C) 2026 swtdr34mz (KAVIAR) */
+ * Copyright (C) 2026 swtdr34mz (PEQUOD) */
 /* One huge contrabass flute over black water: its keys follow the notes, the breath glows out of the open holes, the deep
  * notes draw rings in the water. Below it the front. All parts are rendered 3D models (tools/design), this code moves and lights them. */
 #pragma once
@@ -70,7 +70,7 @@ class Panel : public juce::Component, private juce::Timer
 {
 public:
     static constexpr int W = 1500, H = 960;
-    explicit Panel(KaviarProcessor &);
+    explicit Panel(PequodProcessor &);
     void paint(juce::Graphics &) override;
     void mouseDown(const juce::MouseEvent &) override;
     void step(int dir);
@@ -81,10 +81,10 @@ public:
     static std::vector<szoom::Section> sections();
     void show(int p); void say(const juce::String &t, double ms = 1300);
     void tick(float dt);
-    KaviarProcessor &proc;
+    PequodProcessor &proc;
     juce::OwnedArray<Control> controls; juce::OwnedArray<Switch> switches;
     Flute window;
-    swtd::KofiButton kofi; Help help { "kaviar" };
+    swtd::KofiButton kofi; Help help { "pequod" };
     struct Look { juce::Image back, tag; std::vector<juce::Image> cap; double px = 0; };      /* the front, made for one size */
     const Look &look() const { return zoomed && closer.px > 0 ? closer : plain; }
     juce::Typeface::Ptr face;
@@ -96,11 +96,11 @@ private:
     juce::TextEditor entry; int shown = -1; juce::String seen, note; double noteEnd = 0, last = 0;
 };
 }
-class KaviarEditor : public juce::AudioProcessorEditor, private juce::Timer
+class PequodEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
 public:
-    explicit KaviarEditor(KaviarProcessor &);
-    ~KaviarEditor() override;
+    explicit PequodEditor(PequodProcessor &);
+    ~PequodEditor() override;
     void paint(juce::Graphics &g) override { g.fillAll(juce::Colour(0xff060607)); }
     void resized() override;
     void sharp() { stopTimer(); timerCallback(); timerCallback(); }
@@ -111,6 +111,6 @@ private:
     void timerCallback() override;
     std::unique_ptr<swtd::Tips> tips; std::unique_ptr<swtd::ValueEntry> values; std::unique_ptr<welcome::Card> card;
     double wanted() const;
-    KaviarProcessor &proc; bool ready = false; double nearBefore = 0;
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(KaviarEditor)
+    PequodProcessor &proc; bool ready = false; double nearBefore = 0;
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PequodEditor)
 };

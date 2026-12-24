@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later
- * Copyright (C) 2026 swtdr34mz (KAVIAR) */
+ * Copyright (C) 2026 swtdr34mz (PEQUOD) */
 #pragma once
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <atomic>
-#include "kaviar.h"
+#include "pequod.h"
 #include "tape.h"
 #include "SwtdMidiLearn.h"
 
@@ -27,12 +27,12 @@ inline const std::vector<Preset> &presets()
     return p;
 }
 }
-class KaviarProcessor : public juce::AudioProcessor, public swtd::MidiLearnHost
+class PequodProcessor : public juce::AudioProcessor, public swtd::MidiLearnHost
 {
 public:
     swtd::MidiLearn midiLearn;
     swtd::MidiLearn &getMidiLearn() override { return midiLearn; }
-    KaviarProcessor();
+    PequodProcessor();
     void prepareToPlay(double, int) override;
     void releaseResources() override {}
     bool isBusesLayoutSupported(const BusesLayout &) const override;
@@ -40,7 +40,7 @@ public:
     using AudioProcessor::processBlock;
     juce::AudioProcessorEditor *createEditor() override;
     bool hasEditor() const override { return true; }
-    const juce::String getName() const override { return "KAVIAR"; }
+    const juce::String getName() const override { return "PEQUOD"; }
     bool acceptsMidi() const override { return true; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
@@ -72,5 +72,5 @@ private:
     kv::Player player; kv::Tape tape; pk::Guard guard; float vol = 1, cc2 = 1, cc11 = 1, wheel = 0, press1 = 0, bend1 = 0, press[17] {}, bend[17] {}, vel = .7f, sway = 0; int chan = 1;
     juce::RangedAudioParameter *params[kvp::NPARAM] {}; std::atomic<float> *raw[kvp::NPARAM] {}; std::atomic<float> blownShown { 0 }; std::atomic<int> noteShown { -1 };
     juce::CriticalSection nameLock; juce::String user; std::vector<float> L, R;
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(KaviarProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PequodProcessor)
 };

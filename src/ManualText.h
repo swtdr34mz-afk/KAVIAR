@@ -1,4 +1,4 @@
-/* the offline manual of KAVIAR */
+/* the offline manual of PEQUOD */
 #pragma once
 #include "SwtdHelp.h"
 
@@ -29,6 +29,6 @@ static const swtd::ManLine kManual[] = {
     { 'R', "Double-click", "Back to the default value." },
     { 'R', "Right-click", "MIDI Learn and your DAW's menu." },
     { 'R', "Section zoom", "Click a section's name: it fills the window. Esc goes back." },
-    { 'P', "KAVIAR by swtdr34mz.", "" },
+    { 'P', "PEQUOD by swtdr34mz.", "" },
     { 0, nullptr, nullptr }
 };

@@ -446,7 +446,7 @@ struct Engine::Impl {
 
     void prepare(double s, int maxBlock)
     {
-        acBuf.reserve(64);   /* (KAVIAR: never on the audio thread) */
+        acBuf.reserve(64);   /* (PEQUOD: never on the audio thread) */
         sr = (float)s;
         vsr = sr * OS;
         smooth2ms = 1.0f - std::exp(-1.0f / (0.002f * vsr));

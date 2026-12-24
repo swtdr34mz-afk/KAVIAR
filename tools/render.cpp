@@ -1,5 +1,5 @@
 // score (time dur key vel / b time breath) -> raw stereo float.  render SCORE OUT [even 0|1] [rate] [knob=value ...]
-#include "../dsp/kaviar.h"
+#include "../dsp/pequod.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>

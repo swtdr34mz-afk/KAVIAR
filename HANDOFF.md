@@ -1,10 +1,12 @@
-# HANDOFF - KAVIAR (extremely deep wind instrument, all computed, no samples)
+# HANDOFF - PEQUOD (extremely deep wind instrument, all computed, no samples)
 
 **State 24.12.2026:** 1.0 is out (all platforms), card and manual are online, D4WN 9.3 and later show it under INSTR. Nothing planned: wait for what the players say.
 
 **Wanted:** as deep and as clear as SAUNA, with the character of the bass in HEILANDZACK; a wind instrument, but the next level and something of its own. Panel: of extremely high quality.
 
-## Sound (now `dsp/kaviar.h`; first sketch `prototype/body.cpp`, approved: settings `1 .3 1.25 .6`, do not change the basic tone)
+**Name (24.12.2026):** PEQUOD, Ahab's ship; 1.0 was called KAVIAR for a day. Kept from then so that projects open: plugin code Kavr, the state's tag, the LV2 address. AHAB was not taken (a doom metal band has that name).
+
+## Sound (now `dsp/pequod.h`; first sketch `prototype/body.cpp`, approved: settings `1 .3 1.25 .6`, do not change the basic tone)
 - `g++ -std=c++17 -O3 -march=x86-64-v3 -ffast-math -fno-finite-math-only -Isn body.cpp sn/engine.cpp sn/presets.cpp -o body`, `./body score out.f32 1 .3 1.25 .6` (pipe, sub, air, room)
 - `dsp/sn/` = SAUNA's engine, preset KESSELDRUCK (exciter LIPS). Changed here: `halfP`, a second tap half way down the bore. Without it the pipe jumped to tones between its own overtones at very soft or very hard breath and dragged them along over several notes.
 - `dsp/hz/` = HEILANDZACK: its 16' SUBBASS pipe an octave below the note (`Pipe`, one pipe that glides, never a new one for bound notes) and PUSTEKUCHEN's blown tube for the air (high-passed at 1.7 x the note). Below D1 the pipe steps up to the note itself, between 38 and 46 Hz it is silent (in unison it cancels the pipe's own fundamental).
@@ -30,10 +32,10 @@
 - Licence of `dsp/hz/pipes.inc` (measured on share-alike recordings, credits in the README), same question as HEILANDZACK. Trade mark register not checked.
 - The window is ONE picture on the screen: fields side by side show a grid at sizes between two pixels.
 
-## Release checklist: KAVIAR belongs under INSTRUMENTS everywhere (decided 24.12.2026), never under synths
-- Homepage `index.html`: card `data-repo="KAVIAR" data-cat="instrument"`, first in the INSTRUMENTS row; P0RT4L takes its INSTRUMENTS shelf and folder from this card, check it there after the release.
+## Release checklist: PEQUOD belongs under INSTRUMENTS everywhere (decided 24.12.2026), never under synths
+- Homepage `index.html`: card `data-repo="PEQUOD" data-cat="instrument"`, first in the INSTRUMENTS row; P0RT4L takes its INSTRUMENTS shelf and folder from this card, check it there after the release.
 - Homepage tools: `tools/cards.py` (picture list and `WHOLE`), `tools/manuals/content.py` and `ORDER` in `gen_index.py`, next to heisse-luft.
-- D4WN: `src/ui/InstrumentIcons.h`, the icon and the list of instruments (without it KAVIAR lands among the synths), and the sample list in `src/Main.cpp`.
+- D4WN: `src/ui/InstrumentIcons.h`, the icon and the list of instruments (without it PEQUOD lands among the synths), and the sample list in `src/Main.cpp`.
 
 ## Panel (draft 2, `tools/design`, `pip install bpy`)
 - Draft 1 (a tin of caviar) was rejected: the panel shows the instrument, a contrabass flute, not the name. No pearls anywhere.
