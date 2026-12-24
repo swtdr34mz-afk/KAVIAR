@@ -17,9 +17,9 @@
 - build.yml is still missing; automerge and auto-release are in place. First release note needs [major].
 - Name: quick web search found no plugin of this name; trade mark register not checked.
 
-## Panel (draft 1, `tools/design`, `pip install bpy`)
-- Idea: an open tin of caviar on crushed ice. The breath runs through the pearls as a wave and lights them from inside; every knob has a ring of 29 pearls that light up to its value; caps of black mother of pearl; the rail shows the breath as pearls.
-- `tin.py OUT 100 90 GLOW PHASE` (window, about 10 minutes on two cores; GLOW 0 = nobody plays, PHASE moves the wave), `front.py OUT 100 72` (whole front), `front.py OUT 100 90 console` (lower third only, 1.5 minutes), `compose.py FRONT CONSOLE WINDOW OUT`.
-- 1500 x 960. Knobs at x = 137.5 + 175 i, y 832: PIPE SUB AIR | BITE GLIDE KEYS | ROOM | VOLUME.
-- For the plugin: render the window dark and lit and mix them per ring, never per pearl; beads as two pictures (on, off).
-- To do: light gold ring at the right of VOLUME is broken up by the beads; one single lamp for window and front.
+## Panel (draft 2, `tools/design`, `pip install bpy`)
+- Draft 1 (a tin of caviar) was rejected: the panel shows the instrument, a contrabass flute, not the name. No pearls anywhere.
+- Draft 2, waiting for the answer: one huge contrabass flute (silver tube with the big bend, golden keys) over black water. The keys follow the notes, the breath glows out of the open holes, deep notes draw rings in the water.
+- `contrabass.py OUT 100 72 GLOW PHASE` (window, about 5 minutes on two cores; GLOW 0 = nobody plays, PHASE moves the rings), `flutelib.py` = flute from PUSTEKUCHEN, `front.py OUT 100 72` (whole front) or `... console` (lower third), `compose.py FRONT CONSOLE WINDOW OUT`.
+- 1500 x 960. Knobs at x = 137.5 + 175 i, y 832: PIPE SUB AIR | BITE GLIDE KEYS | ROOM | VOLUME; a thread of light up to the value, caps of black mother of pearl.
+- For the plugin: keys closed / open as two pictures mixed per key (as in PUSTEKUCHEN), water as a few phases mixed.

@@ -1,7 +1,7 @@
 """panel picture for looking at: compose.py FRONT CONSOLE WINDOW OUT"""
 import sys,os; from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageChops
 H=os.path.dirname(os.path.abspath(__file__)); f=Image.open(sys.argv[1]).convert('RGB'); c=Image.open(sys.argv[2]).convert('RGB'); y=round(960*.665)+1; f.paste(c.crop((0,y,1500,960)),(0,y))
-w=Image.open(sys.argv[3]).convert('RGB')
+w=Image.open(sys.argv[3]).convert('RGB').resize((1400,576),Image.LANCZOS)
 b=w.filter(ImageFilter.GaussianBlur(22)); b=b.point(lambda v:max(0,int((v-60)*.42))); w=ImageChops.screen(w,b)                 # the glow of a lens
 S=4; m=Image.new('L',(1500*S,960*S),0); ImageDraw.Draw(m).rounded_rectangle((54*S,48*S,1446*S,616*S),11*S,fill=255); m=m.resize((1500,960),Image.LANCZOS)
 sh=m.filter(ImageFilter.GaussianBlur(9)); lay=Image.new('RGB',(1500,960)); lay.paste(w,(50,44)); lay=ImageChops.multiply(lay,Image.merge('RGB',[sh.point(lambda v:min(255,max(0,int((v-118)*2.1))))]*3)); f.paste(lay,(0,0),m)
