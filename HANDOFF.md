@@ -25,6 +25,7 @@
 - Test: `cmake -B build-tools -DKV_TOOLS=ON -DKV_FORMATS=VST3`, target `kv_test [picture dir]`.
 
 ## Open
+- MPE slide (from the bug chat, 24.12.2026): the SAUNA engine reads CC 74 around 0.5, so a controller whose slide rests at 0 (Osmose) jumps at the start. Put `swtd::MpeSlide` (common/SwtdSlide.h) between CC 74 and the engine, as in SAUNA PR #27: `v = mpeSlide.map(v)` for CC 74 on MPE note channels, `save/load` with the state, `addTo/handle` in the preset menu. New default UP ONLY.
 - Not checked by hand: Mac, an MPE keyboard. Paint time on Windows not measured.
 - Licence of `dsp/hz/pipes.inc` (measured on share-alike recordings, credits in the README), same question as HEILANDZACK. Trade mark register not checked.
 - The window is ONE picture on the screen: fields side by side show a grid at sizes between two pixels.
