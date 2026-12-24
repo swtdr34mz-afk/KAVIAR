@@ -26,6 +26,11 @@
 - Answers to test versions 1 and 2 (glide, key noise, SAG, TAPE). Presets WHALE SONG, FOG HORN, ENGINE ROOM are first drafts, not heard yet.
 - Before the release: app icon (own colour, short name), homepage card, manual (homepage tools, then TipsText/ManualText from there), trade mark register, licence of `dsp/hz/pipes.inc` (measured on share-alike recordings, same question as HEILANDZACK), paint time on Windows, remove label `hold`. First release note has [major].
 
+## Release checklist: KAVIAR belongs under INSTRUMENTS everywhere (decided 24.12.2026), never under synths
+- Homepage `index.html`: card `data-repo="KAVIAR" data-cat="instrument"`, first in the INSTRUMENTS row; P0RT4L takes its INSTRUMENTS shelf and folder from this card, check it there after the release.
+- Homepage tools: `tools/cards.py` (picture list and `WHOLE`), `tools/manuals/content.py` and `ORDER` in `gen_index.py`, next to heisse-luft.
+- D4WN: `src/ui/InstrumentIcons.h`, the icon and the list of instruments (without it KAVIAR lands among the synths), and the sample list in `src/Main.cpp`.
+
 ## Panel (draft 2, `tools/design`, `pip install bpy`)
 - Draft 1 (a tin of caviar) was rejected: the panel shows the instrument, a contrabass flute, not the name. No pearls anywhere.
 - Draft 2, APPROVED 24.12.2026 (docs/panel.jpg; camera and crop stay as they are): one huge contrabass flute (silver tube with the big bend, golden keys) over black water. The keys follow the notes, the breath glows out of the open holes, deep notes draw rings in the water.
