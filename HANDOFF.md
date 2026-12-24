@@ -1,6 +1,6 @@
 # HANDOFF - PEQUOD (extremely deep wind instrument, all computed, no samples)
 
-**State 24.12.2026:** 1.2 = the dark sea under the flute (approved as a clip, `tools/design/sea`), sound untouched. KEYS stays as it is (a plop at the start of a tone is the keys; asked and decided to keep it).
+**State 24.12.2026:** 1.3 = smaller Mac download, 1.2 = the dark sea under the flute (approved as a clip, `tools/design/sea`), sound untouched. KEYS stays as it is (a plop at the start of a tone is the keys; asked and decided to keep it).
 
 **Wanted:** as deep and as clear as SAUNA, with the character of the bass in HEILANDZACK; a wind instrument, but the next level and something of its own. Panel: of extremely high quality.
 
@@ -28,7 +28,7 @@
 
 ## Open
 - Load of the open window, Windows runner without a graphics card, share of one core: 1050 wide 35 %, 1500 45 %, 2250 78 % (a real card not measured). The decoder alone takes about 2.5 ms a picture, 25 a second.
-- The film (14.6 MB) lies in every format and both Mac processors: the Mac download is 109 MB, Windows 19. To shrink it: one copy beside the binaries, or a stronger compression.
+- The film (14.6 MB, `res/film`) is inside the plugin on Windows and Linux; on the Mac it lies once in every bundle (`Contents/Resources/film`, the build checks that the plugin finds it): 65 MB instead of 109. Smaller still only with a stronger compression, which can be measured.
 - MPE slide: nothing to do. CC 74 is not passed on to the engine here (`handle()` ignores it, the SAUNA copy only gets CC 2), so a slide resting at 0 cannot jump.
 - Not checked by hand: Mac, an MPE keyboard. Paint time and load on Windows: workflow `paint time` (`tools/paint_bench.cpp`).
 - Licence of `dsp/hz/pipes.inc` (measured on share-alike recordings, credits in the README), same question as HEILANDZACK. Trade mark register not checked.
