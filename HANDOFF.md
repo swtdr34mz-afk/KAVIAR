@@ -1,6 +1,6 @@
 # HANDOFF - KAVIAR (extremely deep wind instrument, all computed, no samples)
 
-**State 24.12.2026:** sound approved ("perfect", second listening round). No plugin yet. Next: panel, then plugin (base: PUSTEKUCHEN), Windows test version.
+**State 24.12.2026:** sound approved ("perfect", second listening round). First panel design sent (docs/panel.jpg), waiting for the answer. No plugin yet. Next: plugin (base: PUSTEKUCHEN), Windows test version.
 
 **Wanted:** as deep and as clear as SAUNA, with the character of the bass in HEILANDZACK; a wind instrument, but the next level and something of its own. Panel: of extremely high quality.
 
@@ -16,3 +16,10 @@
 - `hz/pipes.inc` holds values measured on recordings under a share-alike licence: settle before the release (same question as HEILANDZACK).
 - build.yml is still missing; automerge and auto-release are in place. First release note needs [major].
 - Name: quick web search found no plugin of this name; trade mark register not checked.
+
+## Panel (draft 1, `tools/design`, `pip install bpy`)
+- Idea: an open tin of caviar on crushed ice. The breath runs through the pearls as a wave and lights them from inside; every knob has a ring of 29 pearls that light up to its value; caps of black mother of pearl; the rail shows the breath as pearls.
+- `tin.py OUT 100 90 GLOW PHASE` (window, about 10 minutes on two cores; GLOW 0 = nobody plays, PHASE moves the wave), `front.py OUT 100 72` (whole front), `front.py OUT 100 90 console` (lower third only, 1.5 minutes), `compose.py FRONT CONSOLE WINDOW OUT`.
+- 1500 x 960. Knobs at x = 137.5 + 175 i, y 832: PIPE SUB AIR | BITE GLIDE KEYS | ROOM | VOLUME.
+- For the plugin: render the window dark and lit and mix them per ring, never per pearl; beads as two pictures (on, off).
+- To do: light gold ring at the right of VOLUME is broken up by the beads; one single lamp for window and front.
