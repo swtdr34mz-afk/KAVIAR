@@ -45,7 +45,7 @@ public:
 private:
     void mix(juce::Rectangle<int>);
     Panel &panel; pics::Rgb closed, open, lit; std::vector<uint8_t> solid, colKey, colMix;      /* for every column its key and how much of the next one */
-    float lift[stage::KEYS] {}, light = 0, mixedLift[stage::KEYS] {}, mixedLight = -1, due = 0; int moved = 0;
+    float lift[stage::KEYS] {}, light = 0, mixedLift[stage::KEYS] {}, mixedLight = -1, due = 0; int moved = 0; bool asked = false;
     std::vector<juce::Rectangle<int>> tiles; juce::Image scene, screen, water; Sea sea;
 };
 /* SAG and TAPE: a small display on either side of the name, a click goes one further */

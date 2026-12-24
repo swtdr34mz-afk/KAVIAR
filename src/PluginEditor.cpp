@@ -77,40 +77,43 @@ void Flute::fit(int w, int h)
     { const auto m = pics::sized("water_png", w, h); solid.resize((size_t)(w * h)); for (size_t n = 0; n < solid.size(); n++) solid[n] = (uint8_t)(255 - m.p[n * 3]); }      /* where the flute hides the water */
     const float k = (float)w / 1400; colKey.assign((size_t)w, 0); colMix.assign((size_t)w, 0);
     for (int x = 0; x < w; x++) { const float X = ((float)x + 0.5f) / k; int i = 0; while (i < stage::KEYS - 1 && X > stage::EDGE[i + 1] + 7) i++; colKey[(size_t)x] = (uint8_t)i; if (i < stage::KEYS - 1) colMix[(size_t)x] = (uint8_t)juce::jlimit(0.0f, 255.0f, 255 * (X - stage::EDGE[i + 1] + 7) / 14); }
-    scene = juce::Image(juce::Image::ARGB, w, h, true, juce::SoftwareImageType()); screen = juce::Image(juce::Image::ARGB, w, h, true, juce::NativeImageType()); tiles.clear();
+    scene = juce::Image(juce::Image::ARGB, w, h, true, juce::SoftwareImageType()); screen = w <= Sea::W ? juce::Image() : juce::Image(juce::Image::ARGB, w, h, true, juce::NativeImageType()); tiles.clear();
     for (int y = 0; y < h; y += 96) for (int x = 0; x < w; x += 200) tiles.push_back(juce::Rectangle<int>(x, y, 200, 96).getIntersection(scene.getBounds()));
-    sea.fit(w, h); mix(scene.getBounds()); repaint();
+    sea.fit(w, h, w <= Sea::W ? scene : juce::Image()); mix(scene.getBounds()); repaint();
 }
 void Flute::mix(juce::Rectangle<int> q)
 {
     if (!scene.isValid()) return; const int w = scene.getWidth(), head = stage::HEAD * w / 1400; const float L = std::pow(light, 1.3f);
     int o[stage::KEYS]; for (int i = 0; i < stage::KEYS; i++) { const float x = lift[i]; o[i] = juce::roundToInt(256 * x * x * (3 - 2 * x)); }
     const int left = (int)(stage::EDGE[0] * (float)w / 1400), full = juce::roundToInt(256 * L);
-    { juce::Image::BitmapData d(scene, juce::Image::BitmapData::readWrite);
+    { const juce::ScopedLock l(sea.lock); juce::Image::BitmapData d(scene, juce::Image::BitmapData::readWrite);
       for (int y = q.getY(); y < q.getBottom(); y++) { const size_t at = (size_t)(y * w + q.getX()) * 3; const uint8_t *a = &closed.p[at], *b = &open.p[at], *c = &lit.p[at], *z = &solid[(size_t)(y * w + q.getX())]; auto *out = (juce::PixelARGB *)d.getLinePointer(y) + q.getX();
         for (int x = q.getX(); x < q.getRight(); x++, a += 3, b += 3, c += 3, z++, out++) { if (*z == 0) { out->setARGB(0, 0, 0, 0); continue; } int k, l; if (y < head) { k = 256; l = full; } else if (x < left) { k = 0; l = 0; } else { const int i = colKey[(size_t)x], m = colMix[(size_t)x]; k = m ? (o[i] * (255 - m) + o[i + 1] * m) / 255 : o[i]; l = (k * full) >> 8; }
             uint8_t v[3]; for (int j = 0; j < 3; j++) v[j] = (uint8_t)juce::jlimit(0, (int)*z, a[j] + (((b[j] - a[j]) * k + (c[j] - b[j]) * l) >> 8)); out->setARGB(*z, v[0], v[1], v[2]); } } }
     /* the changed fields go to the screen's kind of picture, pixel on pixel; the window is then drawn as ONE picture: fields side by side show their edges at a size between two pixels */
+    if (w <= Sea::W) return;      /* (the sea takes the flute with it) */
     juce::Graphics g(screen); for (auto &t : tiles) if (t.intersects(q)) screen.clear(t), g.drawImageAt(pics::finished(scene.getClippedImage(t).createCopy()), t.getX(), t.getY());
 }
 void Flute::step(float dt)
 {
     const bool alone = getPeer() == nullptr;      /* (a test) */
     if (!alone && (!isShowing() || panel.covered())) return;      /* nobody sees it: the sea stands still and costs nothing */
-    due += dt; if (due < (float)Sea::FRAME - 0.004f) return; const float t = juce::jmin(0.1f, due); due = juce::jlimit(-0.01f, 0.01f, due - (float)Sea::FRAME);
+    if (asked && sea.next(water, alone)) { asked = false; moved++; repaint(); }      /* one picture for all: keys, glow and waves */
+    due += dt; if (asked || due < (float)Sea::FRAME - 0.004f) return; const float t = juce::jmin(0.1f, due); due = juce::jlimit(-0.01f, 0.01f, due - (float)Sea::FRAME);
     const int note = panel.proc.fingered(); const float b = panel.proc.blown(); bool want[stage::KEYS]; fingers(note, want); if (!scene.isValid()) return;
     light += (b - light) * juce::jmin(1.0f, t * 14); if (light < 0.003f && b < 0.001f) light = 0; const bool lightMoved = std::abs(light - mixedLight) > 0.012f || (light == 0 && mixedLight != 0); const float k = (float)scene.getWidth() / 1400; juce::Rectangle<int> dirty;
     for (int i = 0; i < stage::KEYS; i++) { lift[i] = juce::jlimit(0.0f, 1.0f, lift[i] + (want[i] ? 1 : -1) * t * 11); if (lift[i] != mixedLift[i] || (lightMoved && lift[i] > 0)) { dirty = dirty.getUnion(juce::Rectangle<float>((stage::EDGE[i] - 8) * k, stage::HEAD * k, (stage::EDGE[i + 1] - stage::EDGE[i] + 16) * k, (576 - stage::HEAD) * k).getSmallestIntegerContainer()); mixedLift[i] = lift[i]; } }
     auto put = [&](juce::Rectangle<int> r) { r = r.getIntersection(scene.getBounds()); if (r.isEmpty()) return; mix(r); };
     if (!dirty.isEmpty()) put(dirty); if (lightMoved) { put(juce::Rectangle<float>(640 * k, 90 * k, 420 * k, (float)(stage::HEAD - 90) * k).getSmallestIntegerContainer()); mixedLight = light; }
-    sea.light(lift, std::pow(light, 1.3f)); if (sea.next(water, alone)) moved++; repaint();      /* one picture for all: keys, glow and waves */
+    sea.light(lift, std::pow(light, 1.3f)); sea.ask(); asked = true;
+    if (alone && sea.next(water, true)) { asked = false; moved++; repaint(); }
 }
 void Flute::paint(juce::Graphics &g)
 {
     if (!scene.isValid()) { g.fillAll(Colour(0xff030405)); return; }
     const float s = 1400.0f / (float)scene.getWidth(); g.setImageResamplingQuality(juce::Graphics::mediumResamplingQuality);
     if (water.isValid()) g.drawImageTransformed(water, juce::AffineTransform::scale(1400.0f / (float)water.getWidth(), 576.0f / (float)water.getHeight())); else g.fillAll(Colour(0xff030405));
-    g.drawImageTransformed(screen, juce::AffineTransform::scale(s));
+    if (screen.isValid()) g.drawImageTransformed(screen, juce::AffineTransform::scale(s));
 }
 Panel::Panel(PequodProcessor &p) : proc(p), window(*this)
 {
