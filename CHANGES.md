@@ -1,6 +1,7 @@
 # Changes
 
 ## Unreleased
+- A much smaller download for the Mac: the film of the sea lies in every plugin once instead of twice. It looks and sounds the same
 
 ## 1.2
 - A dark sea moves under the flute now, slow and heavy. The glow of the open keys breaks on the waves, exactly under the keys that stand open

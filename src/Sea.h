@@ -16,7 +16,10 @@ public:
     static constexpr int W = 1400, H = 576, FROM = 336; static constexpr double FRAME = 0.04;
     Sea() : juce::Thread("PEQUOD sea")
     {
-        for (int i = 0; ; i++) { int n = 0; const char *d = BinaryData::getNamedResource(("sea_" + juce::String(i).paddedLeft('0', 2) + "_bin").toRawUTF8(), n); if (d == nullptr) break; film.append(d, (size_t)n); }
+        /* the film: inside the plugin, on the Mac beside it in the bundle (there the plugin exists twice, once for each processor) */
+        for (int i = 0; ; i++) { int n = 0; const auto part = "sea_" + juce::String(i).paddedLeft('0', 2); const char *d = BinaryData::getNamedResource((part + "_bin").toRawUTF8(), n); if (d != nullptr) { film.append(d, (size_t)n); continue; }
+            juce::MemoryBlock b; if (!juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory().getSiblingFile("Resources/film/" + part + ".bin").loadFileAsData(b)) break; film.append(b.getData(), b.getSize()); }
+        if (const auto to = juce::SystemStats::getEnvironmentVariable("PEQUOD_FILM", {}); to.isNotEmpty()) juce::File(to).appendText(juce::String(film.getSize()) + "\n");      /* (the build asks whether it was found) */
         { const uint8_t end[20] { 0, 0, 1, 0xb7 }; film.append(end, 20); }      /* (the decoder reads a little ahead) */
         video = plm_video_create_with_buffer(plm_buffer_create_with_memory((uint8_t *)film.getData(), film.getSize(), 0), 1);
         juce::Random r(7); for (auto &g : grain) g = (uint16_t)(juce::jlimit(0, 15, (int)((r.nextFloat() + r.nextFloat()) * 8)) << 8);
@@ -43,7 +46,8 @@ private:
     {
         while (!threadShouldExit()) {
             if (frame == nullptr) { frame = plm_video_decode(video); if (frame == nullptr) { plm_video_rewind(video); frame = plm_video_decode(video); } }      /* (one ahead) */
-            if (frame != nullptr && asked.exchange(false)) { compute(*frame); frame = nullptr; ready = true; } else wait(-1); }
+            if (frame == nullptr) { empty.resize((size_t)(1408 * (2 * H - FROM))); none.y = { 1408, (unsigned)(2 * H - FROM), empty.data() }; frame = &none; }      /* no film: the flute over black */
+            if (asked.exchange(false)) { compute(*frame); frame = nullptr; ready = true; } else wait(-1); }
     }
     void compute(const plm_frame_t &f)
     {
@@ -73,6 +77,6 @@ private:
         for (int x = 0; x < w; x++) { const int q = at[x], e = q & 255; o[x] = (uint8_t)((wide[q >> 8] * (256 - e) + wide[(q >> 8) + 1] * e) >> 8); }
         return o;
     }
-    juce::MemoryBlock film; plm_video_t *video = nullptr; juce::Image both[2], over; int turn = 0, placed = 0; plm_frame_t *frame = nullptr; int wide_ = W, high = H; std::atomic<bool> asked { false }; std::atomic<bool> ready { false }; std::atomic<float> keys[stage::KEYS] {};
+    juce::MemoryBlock film; plm_video_t *video = nullptr; juce::Image both[2], over; int turn = 0, placed = 0; plm_frame_t *frame = nullptr, none {}; std::vector<uint8_t> empty; int wide_ = W, high = H; std::atomic<bool> asked { false }; std::atomic<bool> ready { false }; std::atomic<float> keys[stage::KEYS] {};
     juce::Random noise; uint16_t grain[65536], weight[W]; uint32_t tint[4096], ember[256]; float share[stage::KEYS][W]; int at[W]; uint8_t a[W], wide[W];
 };

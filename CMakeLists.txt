@@ -66,9 +66,21 @@ juce_add_plugin(Pequod
     BLUETOOTH_PERMISSION_ENABLED TRUE
     BLUETOOTH_PERMISSION_TEXT "PEQUOD uses Bluetooth to connect Bluetooth MIDI keyboards and controllers.")
 
-file(GLOB KV_DATA CONFIGURE_DEPENDS res/gui/*.jpg res/gui/*.png res/gui/*.ttf res/gui/*.bin)
+file(GLOB KV_DATA CONFIGURE_DEPENDS res/gui/*.jpg res/gui/*.png res/gui/*.ttf)
+file(GLOB KV_FILM CONFIGURE_DEPENDS res/film/*.bin)      # the sea (src/Sea.h)
 list(APPEND KV_DATA res/swtdr34mz-tag.png)
-juce_add_binary_data(KVData SOURCES ${KV_DATA})
+if(APPLE)      # once in every bundle, not once for each processor in it
+    juce_add_binary_data(KVData SOURCES ${KV_DATA})
+    foreach(f VST3 AU Standalone)
+        if(TARGET Pequod_${f})
+            add_custom_command(TARGET Pequod_${f} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/res/film" "$<TARGET_BUNDLE_CONTENT_DIR:Pequod_${f}>/Resources/film"
+                COMMAND codesign --force --deep -s - "$<TARGET_BUNDLE_DIR:Pequod_${f}>" VERBATIM)
+        endif()
+    endforeach()
+else()
+    juce_add_binary_data(KVData SOURCES ${KV_DATA} ${KV_FILM})
+endif()
 set(KV_SOURCES src/PluginProcessor.cpp src/PluginEditor.cpp src/film/pl_mpeg.cpp dsp/sn/engine.cpp dsp/sn/presets.cpp)
 set(KV_INCLUDES src common dsp)
 
@@ -102,7 +114,7 @@ if(KV_TOOLS)
         JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_ALSA=0 JUCE_JACK=0 JUCE_DISPLAY_SPLASH_SCREEN=0 JUCE_REPORT_APP_USAGE=0
         JUCE_USE_XRANDR=0 JUCE_USE_XINERAMA=0 JUCE_USE_XSHM=0 JUCE_USE_XRENDER=0 JUCE_USE_XCURSOR=0
         JUCE_MODAL_LOOPS_PERMITTED=1)
-    juce_add_binary_data(KVToolData SOURCES ${KV_DATA})
+    juce_add_binary_data(KVToolData SOURCES ${KV_DATA} ${KV_FILM})
     foreach(t kv_test paint_bench)
         juce_add_console_app(${t} PRODUCT_NAME "${t}")
         target_sources(${t} PRIVATE tools/${t}.cpp ${KV_SOURCES})
