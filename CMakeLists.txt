@@ -1,4 +1,4 @@
-# KAVIAR - the plugin (VST3; AU on the Mac, LV2 on Linux) and the standalone app, with JUCE 8.
+# PEQUOD - the plugin (VST3; AU on the Mac, LV2 on Linux) and the standalone app, with JUCE 8.
 #   cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --config Release
 # JUCE comes from GitHub (or -DKV_JUCE_DIR=/path/to/JUCE).
 cmake_minimum_required(VERSION 3.22)
@@ -16,7 +16,7 @@ endif()
 
 file(STRINGS VERSION KV_VERSION LIMIT_COUNT 1)
 string(STRIP "${KV_VERSION}" KV_VERSION)
-project(Kaviar VERSION ${KV_VERSION} LANGUAGES C CXX)
+project(Pequod VERSION ${KV_VERSION} LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -45,11 +45,11 @@ else()
     endif()
 endif()
 
-juce_add_plugin(Kaviar
+juce_add_plugin(Pequod
     ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/res/icon.png"
-    PRODUCT_NAME "KAVIAR"
+    PRODUCT_NAME "PEQUOD"
     COMPANY_NAME "swtdr34mz"
-    BUNDLE_ID "com.swtdr34mz.kaviar"
+    BUNDLE_ID "com.swtdr34mz.pequod"
     PLUGIN_MANUFACTURER_CODE Swtd
     PLUGIN_CODE Kavr
     FORMATS ${FORMATS}
@@ -61,10 +61,10 @@ juce_add_plugin(Kaviar
     COPY_PLUGIN_AFTER_BUILD FALSE
     VST3_CATEGORIES Instrument Synth
     AU_MAIN_TYPE kAudioUnitType_MusicDevice
-    LV2URI "https://github.com/swtdr34mz-afk/KAVIAR"
+    LV2URI "https://github.com/swtdr34mz-afk/KAVIAR"      # (its name in 1.0: saved projects find it)
     MICROPHONE_PERMISSION_ENABLED FALSE
     BLUETOOTH_PERMISSION_ENABLED TRUE
-    BLUETOOTH_PERMISSION_TEXT "KAVIAR uses Bluetooth to connect Bluetooth MIDI keyboards and controllers.")
+    BLUETOOTH_PERMISSION_TEXT "PEQUOD uses Bluetooth to connect Bluetooth MIDI keyboards and controllers.")
 
 file(GLOB KV_DATA CONFIGURE_DEPENDS res/gui/*.jpg res/gui/*.png res/gui/*.ttf)
 list(APPEND KV_DATA res/swtdr34mz-tag.png)
@@ -72,20 +72,20 @@ juce_add_binary_data(KVData SOURCES ${KV_DATA})
 set(KV_SOURCES src/PluginProcessor.cpp src/PluginEditor.cpp dsp/sn/engine.cpp dsp/sn/presets.cpp)
 set(KV_INCLUDES src common dsp)
 
-target_sources(Kaviar PRIVATE ${KV_SOURCES})
+target_sources(Pequod PRIVATE ${KV_SOURCES})
 if(MSVC)
-    target_compile_options(Kaviar PRIVATE /fp:fast /O2 /bigobj)
+    target_compile_options(Pequod PRIVATE /fp:fast /O2 /bigobj)
 else()
-    target_compile_options(Kaviar PRIVATE -O3 -ffast-math -fno-finite-math-only)
+    target_compile_options(Pequod PRIVATE -O3 -ffast-math -fno-finite-math-only)
 endif()
-target_include_directories(Kaviar PRIVATE ${KV_INCLUDES})
-target_compile_definitions(Kaviar PUBLIC
+target_include_directories(Pequod PRIVATE ${KV_INCLUDES})
+target_compile_definitions(Pequod PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_DISPLAY_SPLASH_SCREEN=0
     JUCE_REPORT_APP_USAGE=0)
-target_link_libraries(Kaviar
+target_link_libraries(Pequod
     PRIVATE
         KVData
         juce::juce_audio_utils
@@ -97,7 +97,7 @@ target_link_libraries(Kaviar
 # the panel as a picture and the plugin's tests, without a DAW
 if(KV_TOOLS)
     set(KV_TOOL_DEFS
-        JucePlugin_Name="KAVIAR" JucePlugin_IsSynth=1 JucePlugin_WantsMidiInput=1 JucePlugin_ProducesMidiOutput=0
+        JucePlugin_Name="PEQUOD" JucePlugin_IsSynth=1 JucePlugin_WantsMidiInput=1 JucePlugin_ProducesMidiOutput=0
         JucePlugin_IsMidiEffect=0 JucePlugin_EditorRequiresKeyboardFocus=0
         JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_ALSA=0 JUCE_JACK=0 JUCE_DISPLAY_SPLASH_SCREEN=0 JUCE_REPORT_APP_USAGE=0
         JUCE_USE_XRANDR=0 JUCE_USE_XINERAMA=0 JUCE_USE_XSHM=0 JUCE_USE_XRENDER=0 JUCE_USE_XCURSOR=0

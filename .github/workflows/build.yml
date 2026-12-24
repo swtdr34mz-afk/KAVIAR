@@ -1,4 +1,4 @@
-# Builds KAVIAR for Windows (VST3), the Mac (VST3, AU, Standalone; Apple Silicon and Intel) and Linux (VST3, LV2,
+# Builds PEQUOD for Windows (VST3), the Mac (VST3, AU, Standalone; Apple Silicon and Intel) and Linux (VST3, LV2,
 # Standalone) on every push, checks it with pluginval, runs the engine's tests and renders the panel.
 # The zips are under the run's "Artifacts"; a tag v* (or a release published on GitHub) also puts them in its release.
 # Mac runners are scarce (a few at a time for the whole account): the Mac builds only on a release (tag, release,
@@ -81,7 +81,7 @@ jobs:
           xvfb-run -a $(find build-tools -name kv_test -type f | head -1) shots
       - uses: actions/upload-artifact@v4
         with:
-          name: KAVIAR-panel
+          name: PEQUOD-panel
           path: shots/*.png
 
   build:
@@ -130,7 +130,7 @@ jobs:
             try { Invoke-WebRequest -Uri https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pluginval.zip; Expand-Archive pluginval.zip -DestinationPath pluginval; break }
             catch { if ($i -eq 6) { throw }; Start-Sleep -Seconds 10 }
           }
-          $p = Start-Process -FilePath pluginval/pluginval.exe -ArgumentList '--strictness-level','8','--timeout-ms','600000','--output-dir','pluginval-log','--validate','"build/Kaviar_artefacts/Release/VST3/KAVIAR.vst3"' -Wait -PassThru -NoNewWindow
+          $p = Start-Process -FilePath pluginval/pluginval.exe -ArgumentList '--strictness-level','8','--timeout-ms','600000','--output-dir','pluginval-log','--validate','"build/Pequod_artefacts/Release/VST3/PEQUOD.vst3"' -Wait -PassThru -NoNewWindow
           Get-ChildItem pluginval-log -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName | Select-Object -Last 60 }
           if ($p.ExitCode -ne 0) { throw "pluginval failed ($($p.ExitCode))" }
 
@@ -141,7 +141,7 @@ jobs:
           curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 -o pluginval.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip
           unzip -q pluginval.zip
           for i in 1 2 3; do
-            xvfb-run -a ./pluginval --strictness-level 8 --timeout-ms 600000 --validate "build/Kaviar_artefacts/Release/VST3/KAVIAR.vst3" && exit 0
+            xvfb-run -a ./pluginval --strictness-level 8 --timeout-ms 600000 --validate "build/Pequod_artefacts/Release/VST3/PEQUOD.vst3" && exit 0
             echo "::warning::pluginval try $i did not pass"
           done
           exit 1
@@ -151,12 +151,12 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $a = "build/Kaviar_artefacts/Release"
-          $o = "KAVIAR-Windows"
+          $a = "build/Pequod_artefacts/Release"
+          $o = "PEQUOD-Windows"
           New-Item -ItemType Directory -Force $o | Out-Null
-          Copy-Item -Recurse "$a/VST3/KAVIAR.vst3" $o/
+          Copy-Item -Recurse "$a/VST3/PEQUOD.vst3" $o/
           Copy-Item README.md $o/
-          Compress-Archive -Path $o -DestinationPath KAVIAR-Windows.zip
+          Compress-Archive -Path $o -DestinationPath PEQUOD-Windows.zip
 
       - name: auval (macOS)
         if: runner.os == 'macOS'
@@ -164,7 +164,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
-          cp -R "build/Kaviar_artefacts/Release/AU/KAVIAR.component" ~/Library/Audio/Plug-Ins/Components/
+          cp -R "build/Pequod_artefacts/Release/AU/PEQUOD.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
           auval -v aumu Kavr Swtd
 
@@ -179,12 +179,12 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         run: |
-          a="build/Kaviar_artefacts/Release"
-          o=KAVIAR-macOS
+          a="build/Pequod_artefacts/Release"
+          o=PEQUOD-macOS
           mkdir -p $o
-          cp -R "$a/VST3/KAVIAR.vst3" "$a/AU/KAVIAR.component" "$a/Standalone/KAVIAR.app" $o/
+          cp -R "$a/VST3/PEQUOD.vst3" "$a/AU/PEQUOD.component" "$a/Standalone/PEQUOD.app" $o/
           for b in $o/*.vst3 $o/*.component $o/*.app; do codesign --force --deep -s - "$b"; done
-          lipo -info "$o/KAVIAR.vst3/Contents/MacOS/KAVIAR"
+          lipo -info "$o/PEQUOD.vst3/Contents/MacOS/PEQUOD"
           cp README.md $o/
           ditto -c -k --sequesterRsrc --keepParent $o $o.zip
           # the installer: VST3, AU and app in their folders, no xattr step (packaging/macos/build_pkg.sh)
@@ -194,15 +194,15 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          a="build/Kaviar_artefacts/Release"
-          o=KAVIAR-Linux
+          a="build/Pequod_artefacts/Release"
+          o=PEQUOD-Linux
           mkdir -p $o
-          cp -R "$a/VST3/KAVIAR.vst3" "$a/LV2/KAVIAR.lv2" "$a/Standalone/KAVIAR" $o/
+          cp -R "$a/VST3/PEQUOD.vst3" "$a/LV2/PEQUOD.lv2" "$a/Standalone/PEQUOD" $o/
           cp README.md $o/
           tar czf $o.tar.gz $o
 
       - name: version in the file names
-        # (users see which version they have: KAVIAR-0.2.0-Windows.zip; the plugins inside keep their names, so
+        # (users see which version they have: PEQUOD-0.2.0-Windows.zip; the plugins inside keep their names, so
         #  projects still find them)
         shell: bash
         run: |
@@ -215,11 +215,11 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: KAVIAR-${{ matrix.name }}
+          name: PEQUOD-${{ matrix.name }}
           path: |
-            KAVIAR-*.zip
-            KAVIAR-*.tar.gz
-            KAVIAR-*.pkg
+            PEQUOD-*.zip
+            PEQUOD-*.tar.gz
+            PEQUOD-*.pkg
 
       - name: release
         if: (startsWith(github.ref, 'refs/tags/v') && (github.event_name == 'release' || github.event_name == 'push' || github.event_name == 'workflow_dispatch')) || inputs.release_tag != ''
@@ -227,9 +227,9 @@ jobs:
         with:
           tag_name: ${{ inputs.release_tag || github.ref_name }}
           files: |
-            KAVIAR-*.zip
-            KAVIAR-*.tar.gz
-            KAVIAR-*.pkg
+            PEQUOD-*.zip
+            PEQUOD-*.tar.gz
+            PEQUOD-*.pkg
 
   # the Mac download as a player gets it, on an Apple Silicon Mac: VST3 loaded twice (pluginval), the AU (auval)
   mac-load:
@@ -240,23 +240,23 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: KAVIAR-macOS
+          name: PEQUOD-macOS
       - name: load like a player
         shell: bash
         run: |
           set -e
-          z=$(ls KAVIAR-*macOS.zip | head -1); ditto -x -k "$z" .
-          d=KAVIAR-macOS
-          uname -m; lipo -info "$d/KAVIAR.vst3/Contents/MacOS/KAVIAR"
-          codesign --verify --deep --strict "$d/KAVIAR.vst3"
+          z=$(ls PEQUOD-*macOS.zip | head -1); ditto -x -k "$z" .
+          d=PEQUOD-macOS
+          uname -m; lipo -info "$d/PEQUOD.vst3/Contents/MacOS/PEQUOD"
+          codesign --verify --deep --strict "$d/PEQUOD.vst3"
           curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
           ditto -x -k pv.zip .
           pv=pluginval.app/Contents/MacOS/pluginval
-          for start in 1 2; do echo "--- VST3, start $start"; $pv --strictness-level 5 --timeout-ms 300000 --validate "$d/KAVIAR.vst3"; done
-          if [ -d "$d/KAVIAR.component" ]; then
+          for start in 1 2; do echo "--- VST3, start $start"; $pv --strictness-level 5 --timeout-ms 300000 --validate "$d/PEQUOD.vst3"; done
+          if [ -d "$d/PEQUOD.component" ]; then
             echo "--- AU"
             mkdir -p ~/Library/Audio/Plug-Ins/Components
-            cp -R "$d/KAVIAR.component" ~/Library/Audio/Plug-Ins/Components/
+            cp -R "$d/PEQUOD.component" ~/Library/Audio/Plug-Ins/Components/
             killall -9 AudioComponentRegistrar 2>/dev/null || true
             auval -v aumu Kavr Swtd
           fi

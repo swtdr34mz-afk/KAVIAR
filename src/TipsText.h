@@ -1,4 +1,4 @@
-/* the tooltips' words, from the KAVIAR manual (swtdr34mz-afk.github.io/manuals/kaviar/).
+/* the tooltips' words, from the PEQUOD manual (swtdr34mz-afk.github.io/manuals/pequod/).
    Made by the manual tools: edit the manual's words there, not here. */
 #pragma once
 #include "SwtdHelp.h"

@@ -1,6 +1,8 @@
 # Changes
 
 ## Unreleased
+- KAVIAR is called PEQUOD now, after the ship that hunted the white whale. Same instrument, same sound, new name on the front [minor]
+- Projects and your own sounds from KAVIAR open as before. Delete the old KAVIAR file from your plugin folder, P0RT4L does that by itself
 
 ## 1.0
 - The first version of KAVIAR: one huge contrabass flute that does not exist, all computed, no samples

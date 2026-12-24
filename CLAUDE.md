@@ -1,8 +1,8 @@
-# Notes for working on KAVIAR (the plugin)
+# Notes for working on PEQUOD (the plugin)
 
 ## Working rules (several chats work on these repos at the same time)
 
-- Before you start: list the open PRs (`gh api repos/swtdr34mz-afk/KAVIAR/pulls?state=open --jq '.[]|[.number,.title]'`).
+- Before you start: list the open PRs (`gh api repos/swtdr34mz-afk/PEQUOD/pulls?state=open --jq '.[]|[.number,.title]'`).
   If one already covers the same topic, build on its branch instead of opening a second PR.
 - Notes go only under `## Unreleased` in CHANGES.md, one point per line (`[minor]` / `[major]` for a bigger step,
   `<!-- no-announce -->` for no Discord post). Never touch VERSION: the release sets it after the merge.

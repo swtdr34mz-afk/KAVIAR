@@ -9,7 +9,9 @@ namespace winsize
 {
 inline juce::File file()
 {
-    return juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory).getChildFile("KAVIAR").getChildFile("window.txt");
+    const auto data = juce::File::getSpecialLocation(juce::File::userApplicationDataDirectory), now = data.getChildFile("PEQUOD");
+    static const bool moved = [&] { const auto old = data.getChildFile("KAVIAR"); return !now.exists() && old.isDirectory() && old.copyDirectoryTo(now); }(); juce::ignoreUnused(moved);      /* (its name in 1.0) */
+    return now.getChildFile("window.txt");
 }
 /* the scale last used in any instance, or def */
 inline double last(double def)

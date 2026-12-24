@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MPL-2.0
- * KAVIAR - one breath, two bodies. No samples.
+ * PEQUOD - one breath, two bodies. No samples.
  * The body is SAUNA's lip-driven pipe with its own fundamental; an organ pipe from HEILANDZACK stands an octave below it;
  * a blown tube gives the air. They are bound to one line and glide together. The lows stay dry and in the middle,
  * only what lies above them gets a room. */

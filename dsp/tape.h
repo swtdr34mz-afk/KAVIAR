@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: MPL-2.0
- * KAVIAR - the tape machine at the end: a warm, slightly dark recording on tape. The treble is written louder than it is read back, so it is the
+ * PEQUOD - the tape machine at the end: a warm, slightly dark recording on tape. The treble is written louder than it is read back, so it is the
  * first to bend; the head lifts the low end a little; the motor is never quite steady. No hiss, no crackle. At zero the sound passes untouched (only LAG later).
  * (as in HEISSE LUFT and HEILIGS BLECHLE) */
 #pragma once
-#include "kaviar.h"
+#include "pequod.h"
 namespace kv {
 struct Tape {
     static constexpr int LAG = 96; float amt = 0, to = 0, sr = 48000, b[2][512]{}; int w = 0; double wow = 0, flut = 0; float slow = 0, slowTo = 0, move = 0; int step = 0; hz::Rng r;
