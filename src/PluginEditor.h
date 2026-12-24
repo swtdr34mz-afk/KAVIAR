@@ -49,6 +49,17 @@ private:
     static constexpr int WW = 700, WH = 288, PAST = 256;
     struct Drop { int at; float late, far, skew; uint8_t mask; }; std::vector<Drop> water; juce::Image glow; float phase = 0, past[PAST] {}, air[PAST] {}; int now = 0; uint32_t shade[256] {};
 };
+/* SAG and TAPE: a small display on either side of the name, a click goes one further */
+class Switch : public juce::Component
+{
+public:
+    Switch(Panel &p, int q, juce::Rectangle<int> r) : param(q), panel(p) { setBounds(r); setTitle(kvp::DEF[q].name); setMouseCursor(juce::MouseCursor::PointingHandCursor); }
+    void paint(juce::Graphics &) override; void mouseDown(const juce::MouseEvent &) override; void mouseEnter(const juce::MouseEvent &) override { repaint(); } void mouseExit(const juce::MouseEvent &) override { repaint(); }
+    void tick();
+    const int param;
+private:
+    Panel &panel; float drawn = -1; bool learning = false;
+};
 class Help : public swtd::HelpButton
 {
 public:
@@ -71,7 +82,7 @@ public:
     void show(int p); void say(const juce::String &t, double ms = 1300);
     void tick(float dt);
     KaviarProcessor &proc;
-    juce::OwnedArray<Control> controls;
+    juce::OwnedArray<Control> controls; juce::OwnedArray<Switch> switches;
     Flute window;
     swtd::KofiButton kofi; Help help { "kaviar" };
     struct Look { juce::Image back; std::vector<juce::Image> cap; double px = 0; };      /* the front, made for one size */

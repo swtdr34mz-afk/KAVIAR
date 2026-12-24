@@ -1,6 +1,6 @@
 # HANDOFF - KAVIAR (extremely deep wind instrument, all computed, no samples)
 
-**State 24.12.2026:** sound approved ("perfect", second listening round). Panel approved (draft 2, docs/panel.jpg). The plugin runs (branch `first-version`), Windows test version 1 is out for playing.
+**State 24.12.2026:** sound approved ("perfect", second listening round). Panel approved (draft 2, docs/panel.jpg). The plugin runs (branch `first-version`), Windows test version 2 (SAG, TAPE) is out for playing.
 
 **Wanted:** as deep and as clear as SAUNA, with the character of the bass in HEILANDZACK; a wind instrument, but the next level and something of its own. Panel: of extremely high quality.
 
@@ -15,18 +15,22 @@
 - `tools/level.py` after every change of the sound: evens the keys out (`dsp/level.inc`). `tools/render.cpp`: score to raw audio.
 - Above 64 kHz the engine runs at half the rate (`Player`), so it sounds the same everywhere.
 
+- SAG (OFF/LIGHT/MEDIUM/HEAVY, MEDIUM; `Engine::sag`, `later()` in the processor; remembered on the computer, not part of a sound) and TAPE (OFF/LIGHT/WARM/DARK, LIGHT; `dsp/tape.h`), both as in HEISSE LUFT. The instrument speaks slowly by itself (half the tone after about 155 ms), so the build-up is longer here: MEDIUM about 65 ms later, HEAVY about 110. TAPE leaves the fundamental within 1.5 dB.
+- `KV_DEMO=file kv_test`: INIT without and with both, raw floats.
+
 ## Code
 - `src/PluginProcessor.cpp`: one line, last key wins, breath = velocity, pressure, CC 2, CC 11; wheel = vibrato; MPE switch in the display's menu. `src/PluginEditor.cpp`: `Control` (cap turns as a whole, thread of light), `Flute` (three pictures mixed per key, rings computed from the past of the breath).
 - Test: `cmake -B build-tools -DKV_TOOLS=ON -DKV_FORMATS=VST3`, target `kv_test [picture dir]`.
 
 ## Open
-- Answers to test version 1. Presets WHALE SONG, FOG HORN, ENGINE ROOM are first drafts, not heard yet.
+- Answers to test versions 1 and 2 (glide, key noise, SAG, TAPE). Presets WHALE SONG, FOG HORN, ENGINE ROOM are first drafts, not heard yet.
 - Before the release: app icon (own colour, short name), homepage card, manual (homepage tools, then TipsText/ManualText from there), trade mark register, licence of `dsp/hz/pipes.inc` (measured on share-alike recordings, same question as HEILANDZACK), paint time on Windows, remove label `hold`. First release note has [major].
 
 ## Panel (draft 2, `tools/design`, `pip install bpy`)
 - Draft 1 (a tin of caviar) was rejected: the panel shows the instrument, a contrabass flute, not the name. No pearls anywhere.
 - Draft 2, APPROVED 24.12.2026 (docs/panel.jpg; camera and crop stay as they are): one huge contrabass flute (silver tube with the big bend, golden keys) over black water. The keys follow the notes, the breath glows out of the open holes, deep notes draw rings in the water.
 - `contrabass.py OUT 100 72 GLOW PHASE` (window, about 5 minutes on two cores; GLOW 0 = nobody plays, PHASE moves the rings), `flutelib.py` = flute from PUSTEKUCHEN, `front.py OUT 100 72` (whole front) or `... console` (lower third), `compose.py FRONT CONSOLE WINDOW OUT`.
+- SAG and TAPE: frames of 190 x 46 at x 428 and 882 in `front.py`, `Switch` in the editor.
 - 1500 x 960. Knobs at x = 137.5 + 175 i, y 832: PIPE SUB AIR | BITE GLIDE KEYS | ROOM | VOLUME; a thread of light up to the value, caps of black mother of pearl.
-- For the plugin: `KEYS=closed|open WATER=0 contrabass.py OUT 150 44 GLOW`, `MASK=1 KEYS=closed` (where water is seen, prints the camera for `src/Stage.h`), `CLEAN=1 front.py OUT 200 48`, then `assets.py DIR`.
+- For the plugin: `KEYS=closed|open WATER=0 contrabass.py OUT 150 44 GLOW`, `MASK=1 KEYS=closed` (where water is seen, prints the camera for `src/Stage.h`), `CLEAN=1 front.py OUT 200 48`, then `assets.py DIR`. Only the lower third changed: `CLEAN=1 front.py OUT 200 48 console`, paste it over the old front below y 641.
 

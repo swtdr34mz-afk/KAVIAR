@@ -135,12 +135,30 @@ Panel::Panel(KaviarProcessor &p) : proc(p), window(*this)
     { const auto m = pics::data("BarlowSemiBold_ttf"); face = juce::Typeface::createSystemTypefaceFor(m.getData(), m.getSize()); }
     window.setBounds(WINDOW); addAndMakeVisible(window);
     for (int i = 0; i < 8; i++) { auto *c = controls.add(new Control(*this, i)); c->setBounds(col(i) - Control::SIZE / 2, YK - Control::SIZE / 2, Control::SIZE, Control::SIZE); addAndMakeVisible(c); }
+    addAndMakeVisible(switches.add(new Switch(*this, SAG, { 433, 673, 180, 36 }))); addAndMakeVisible(switches.add(new Switch(*this, TAPE, { 887, 673, 180, 36 })));
     help.withManual(kManual, "KAVIAR"); help.setBounds(280, 677, 28, 28); addAndMakeVisible(help); kofi.setBounds(317, 677, 28, 28); addAndMakeVisible(kofi);
     tag = pics::load("swtdr34mztag_png");
     entry.setBounds(NAME.reduced(2, 2)); entry.setFont(juce::Font(juce::FontOptions(face)).withHeight(20)); entry.setJustification(juce::Justification::centred); entry.setInputRestrictions(24); entry.setSelectAllWhenFocused(true); entry.setTextToShowWhenEmpty("NAME", AMBER.withAlpha(0.4f));
     entry.setColour(juce::TextEditor::backgroundColourId, Colour(0xff0d0b09)); entry.setColour(juce::TextEditor::outlineColourId, AMBER.withAlpha(0.5f)); entry.setColour(juce::TextEditor::focusedOutlineColourId, AMBER); entry.setColour(juce::TextEditor::textColourId, INK); entry.setColour(juce::TextEditor::highlightColourId, AMBER.withAlpha(0.35f)); entry.setColour(juce::TextEditor::highlightedTextColourId, juce::Colours::white);
     entry.onReturnKey = [this] { done(true); }; entry.onEscapeKey = [this] { done(false); }; addChildComponent(entry);
     startTimerHz(60);
+}
+void Switch::tick() { auto *p = panel.proc.param(param); const bool l = panel.proc.midiLearn.isLearning(p->getParameterIndex()); if (std::abs(p->getValue() - drawn) > 1e-5f || l != learning) { learning = l; repaint(); } }
+void Switch::mouseDown(const juce::MouseEvent &e)
+{
+    auto *p = panel.proc.param(param); if (e.mods.isPopupMenu()) { swtd::MidiLearn::showMenuFor(*this, p); return; }
+    const int k = (juce::roundToInt(panel.proc.value(param)) + 1) % 4; swtd::gestureTouch(this, p); p->setValueNotifyingHost((float)k / 3.0f); if (param == SAG) winsize::keep("sag", k); repaint();
+}
+void Switch::paint(juce::Graphics &g)
+{
+    const auto r = getLocalBounds().toFloat(); drawn = panel.proc.param(param)->getValue(); const int k = juce::roundToInt(drawn * 3); const float lit = learning ? 0.5f : k == 0 ? 0.45f : 1.0f;
+    g.setGradientFill(juce::ColourGradient(Colour(0xff120e09).brighter(isMouseOver() ? 0.10f : 0.0f), r.getCentreX(), r.getCentreY(), Colour(0xff060504), r.getX(), r.getY(), true)); g.fillRoundedRectangle(r, 4);
+    const auto name = r.withTrimmedLeft(14).withWidth(48), val = r.withTrimmedLeft(66).withTrimmedRight(10); const juce::String t = shownAs(param, (float)k);
+    g.setFont(juce::Font(juce::FontOptions(panel.face)).withHeight(16).withExtraKerningFactor(0.06f)); g.setColour(AMBER.withAlpha(0.8f)); g.drawText(DEF[param].name, name, juce::Justification::centredLeft, false);
+    g.setFont(juce::Font(juce::FontOptions(panel.face)).withHeight(21).withExtraKerningFactor(0.06f));
+    if (k > 0) for (int i = 0; i < 8; i++) { const float a = (float)i * juce::MathConstants<float>::pi / 4; g.setColour(AMBER.withAlpha(0.055f)); g.drawText(t, val.translated(2.2f * std::cos(a), 2.2f * std::sin(a)), juce::Justification::centredRight, false); }
+    g.setColour(INK.withMultipliedAlpha(lit)); g.drawText(t, val, juce::Justification::centredRight, false);
+    { juce::Graphics::ScopedSaveState s(g); juce::Path c; c.addRoundedRectangle(r, 4); g.reduceClipRegion(c); g.setGradientFill(juce::ColourGradient(juce::Colours::white.withAlpha(0.09f), r.getX() + 40, r.getY(), juce::Colours::transparentWhite, r.getX() + 62, r.getBottom() + 6, false)); g.fillRect(r); }
 }
 /* a section: the knobs under its name, the name itself is the click */
 std::vector<szoom::Section> Panel::sections()
@@ -239,6 +257,7 @@ void Panel::tick(float dt)
 {
     window.step(dt);
     for (auto *c : controls) { auto *p = proc.param(c->param); if (std::abs(p->getValue() - c->drawn) > 1e-5f) { c->repaint(); if (c->param == shown) repaint(DISPLAY); } else if (proc.midiLearn.isLearning(p->getParameterIndex())) c->repaint(); }
+    for (auto *s : switches) s->tick();
     if (note.isNotEmpty() && juce::Time::getMillisecondCounterHiRes() > noteEnd) { note = {}; repaint(DISPLAY); }
     if (seen != soundName()) { seen = soundName(); repaint(DISPLAY); }
 }
@@ -255,6 +274,7 @@ KaviarEditor::KaviarEditor(KaviarProcessor &p) : AudioProcessorEditor(p), panel(
     tips = std::make_unique<swtd::Tips>(this, "kaviar", kTips);
     tips->setFinder([this](juce::Component &c, juce::Point<int> at) {
         swtd::Found f; if (auto *k = dynamic_cast<kv_ui::Control *>(&c)) { f.param = proc.param(k->param); f.label = DEF[k->param].name; }
+        else if (auto *s = dynamic_cast<kv_ui::Switch *>(&c)) { f.param = proc.param(s->param); f.label = DEF[s->param].name; }
         else if (&c == &panel.window) f.label = "THE FLUTE";
         else if (&c == &panel) f.label = panel.at(at);
         return f; });
